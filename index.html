@@ -1,39 +1,298 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>靑林 AI 통합 허브</title><link rel="manifest" href="./manifest-v10.webmanifest"><meta name="theme-color" content="#0f2744">
-<link rel="icon" href="./icon-v8.svg"><link rel="apple-touch-icon" href="data:image/png;base64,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">
-<style>*{box-sizing:border-box;word-break:keep-all}body{margin:0;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#f8fafc;color:#12233a;line-height:1.65}
-header{background:#0f2744;color:#fff;padding:28px 20px}header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.85}
-main{max-width:860px;margin:0 auto;padding:20px 16px 60px}.card{background:#fff;border:1px solid #dde5ee;border-radius:16px;padding:18px;margin:14px 0}
-textarea,input{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:10px;font:inherit}textarea{min-height:130px}
-button{background:#0e7cc4;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
-button.ghost{background:#eef3f8;color:#12233a}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.badge{display:inline-block;background:#e6f4ea;color:#146c2e;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
-small{color:#5b6b7d}.hidden{display:none}</style></head><body>
-<header><h1>靑林 AI 통합 허브</h1><p>질문을 쓰면 단디가 클로드·지피티·제미나이·퍼플렉시티·그록 5개 답을 모아 비교합니다.</p></header>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>靑林 AI 통합 허브</title>
+<link rel="manifest" href="./manifest-v10.webmanifest">
+<meta name="theme-color" content="#0f2744">
+<link rel="icon" href="./icon-v8.svg">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+*{box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word}
+:root{--navy:#0f2744;--navy2:#16365c;--blue:#0e7cc4;--ink:#12233a;--muted:#5b6b7d;--line:#dde5ee;--bg:#eef2f7;--card:#fff;--green:#146c2e;--greenbg:#e6f4ea;--amber:#8a5a00;--amberbg:#fdf0d5}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+button{font:inherit;cursor:pointer}
+header{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 70%,#1b4a73 100%);color:#fff;padding:20px 18px 16px}
+.header-in{max-width:760px;margin:0 auto}
+.header-top{display:flex;align-items:center;gap:14px}
+.header-top img{width:54px;height:54px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.header-title{flex:1;min-width:0}
+header h1{margin:0;font-size:23px;line-height:1.3;letter-spacing:-.02em}
+header .sub{margin:3px 0 0;font-size:13.5px;opacity:.85;line-height:1.5}
+#install{flex:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+#install:active{background:rgba(255,255,255,.28)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:15px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 2px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;flex:none}
+main{max-width:760px;margin:0 auto;padding:16px 14px 96px}
+.tabs{display:flex;background:#dbe4ef;border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:11px;padding:10px 0;font-size:15px;font-weight:700;transition:background .15s,color .15s}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(15,39,68,.14)}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin:0 0 14px;box-shadow:0 2px 10px rgba(15,39,68,.05)}
+.card h2{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+.card .desc{margin:0 0 16px;color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+input,textarea{width:100%;padding:13px 14px;border:1.5px solid #cbd6e2;border-radius:12px;font:inherit;font-size:16px;background:#fbfcfe;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(14,124,196,.15)}
+textarea{min-height:128px;resize:vertical}
+.field{margin-bottom:14px}
+.primary{width:100%;background:var(--blue);color:#fff;border:0;border-radius:13px;padding:15px 0;font-size:16.5px;font-weight:800;box-shadow:0 4px 14px rgba(14,124,196,.3)}
+.primary:active{transform:translateY(1px)}
+.primary:disabled{opacity:.55;box-shadow:none}
+.status{margin:12px 2px 0;font-size:14px;min-height:1.4em}
+.status.ok{color:var(--green);font-weight:700}
+.status.err{color:#b3261e;font-weight:700}
+.note{margin:14px 2px 0;color:var(--muted);font-size:13.5px}
+.record-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800}
+.badge.done{background:var(--greenbg);color:var(--green)}
+.badge.ing{background:var(--amberbg);color:var(--amber)}
+.record-meta{color:var(--muted);font-size:13px}
+.record h3{margin:0 0 8px;font-size:17px;line-height:1.45;letter-spacing:-.01em}
+.record p{margin:0;font-size:15px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--navy2);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" 펼치기";color:var(--blue);font-size:13px;font-weight:600}
+details[open] summary::after{content:" 접기"}
+details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
+.empty{text-align:center;color:var(--muted);padding:44px 18px;font-size:15px}
+.guide ol{margin:6px 0 0;padding-left:22px}
+.guide li{margin:9px 0;font-size:15px}
+.guide .tip{margin-top:16px;background:#f2f7fc;border:1px solid #d7e6f4;border-radius:12px;padding:13px 15px;font-size:14px;color:#2c3e55}
+.version{text-align:center;color:#93a3b5;font-size:12.5px;margin:22px 0 0}
+#reportFab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:13px 19px;font-size:14.5px;font-weight:800;box-shadow:0 8px 24px rgba(15,39,68,.38)}
+#reportFab:active{transform:translateY(1px)}
+.backdrop{position:fixed;inset:0;background:rgba(10,24,42,.52);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:#fff;border-radius:22px 22px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-width:760px;margin:0 auto;box-shadow:0 -10px 40px rgba(10,24,42,.3)}
+.sheet.open{transform:translateY(0)}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:#cfd9e4;margin:2px auto 14px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet h2{margin:0;font-size:18px}
+.sheet .desc{margin:6px 0 14px;color:var(--muted);font-size:14px}
+.sheet textarea{min-height:110px}
+.close{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#eef3f8;color:var(--ink);font-size:17px;font-weight:800;line-height:1}
+.hidden{display:none!important}
+@media (min-width:640px){header{padding:30px 24px 22px}header h1{font-size:27px}.card{padding:24px 24px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="header-top">
+      <img src="./icon-v8.svg" alt="">
+      <div class="header-title">
+        <h1>靑林 AI 통합 허브</h1>
+        <p class="sub">질문 하나를 다섯 AI에 던지고, 답을 모아 비교해 드립니다.</p>
+      </div>
+      <button id="install" type="button">앱 설치</button>
+    </div>
+    <div class="chips" aria-label="답하는 AI 다섯">
+      <span class="chip"><i style="background:#d97757"></i>클로드</span>
+      <span class="chip"><i style="background:#10a37f"></i>지피티</span>
+      <span class="chip"><i style="background:#4285f4"></i>제미나이</span>
+      <span class="chip"><i style="background:#e8edf3"></i>퍼플렉시티</span>
+      <span class="chip"><i style="background:#9aa7b5"></i>그록</span>
+    </div>
+  </div>
+</header>
+
 <main>
-<div class="row"><button id="install">앱 설치</button><button id="reportBtn" class="ghost">오류·개선 제보</button></div><p id="installMsg" class="hidden"><small>설치는 크롬에서 이 주소를 열어야 됩니다. 크롬 메뉴(⋮)에서 「앱 설치」를 눌러주세요. 다른 앱 안에서 열었으면 크롬으로 다시 열어주세요.</small></p>
-<section class="card"><h2>새 질문</h2>
-<input id="title" placeholder="제목 (선택)"><p></p>
-<textarea id="prompt" placeholder="다섯 AI에게 공통으로 물을 질문을 쓰세요"></textarea><p></p>
-<button id="send">보내기</button> <span id="msg"></span>
-<p><small>보내면 단디에게 접수되고, 수집이 끝나면 아래 기록에 답과 종합이 나타납니다. 보통 10분 안팎 걸립니다.</small></p></section>
-<section class="card hidden" id="reportCard"><h2>오류·개선 제보</h2><textarea id="reportText" placeholder="무엇이 잘못됐는지 적어주세요"></textarea><p></p><button id="reportSend">제보 보내기</button> <span id="reportMsg"></span></section>
-<h2>기록</h2><div id="list">불러오는 중…</div>
-<section class="card"><h2>사용법</h2><p>1. 질문을 쓰고 보내기를 누릅니다.<br>2. 단디가 다섯 AI에 보내고 답을 수집합니다.<br>3. 이 화면 기록에서 종합 결론을 확인합니다.<br>앱 설치: 크롬에서 이 주소를 열고 크롬 메뉴(⋮)에서 「앱 설치」를 누르세요.</p></section>
-<p style="text-align:center;opacity:.55"><small>허브 v10</small></p>
+  <nav class="tabs" role="tablist" aria-label="허브 메뉴">
+    <button type="button" role="tab" id="tab-ask" aria-selected="true" data-panel="panel-ask">질문</button>
+    <button type="button" role="tab" id="tab-records" aria-selected="false" data-panel="panel-records">기록</button>
+    <button type="button" role="tab" id="tab-guide" aria-selected="false" data-panel="panel-guide">사용법</button>
+  </nav>
+
+  <section class="panel active" id="panel-ask" role="tabpanel" aria-labelledby="tab-ask">
+    <div class="card">
+      <h2>새 질문</h2>
+      <p class="desc">다섯 AI에게 같은 질문을 보내고, 단디가 답을 모아 종합합니다.</p>
+      <div class="field">
+        <label for="title">제목 <span style="font-weight:400">(선택)</span></label>
+        <input id="title" type="text" placeholder="기록에 남을 제목">
+      </div>
+      <div class="field">
+        <label for="prompt">질문</label>
+        <textarea id="prompt" placeholder="다섯 AI에게 공통으로 물을 질문을 쓰세요"></textarea>
+      </div>
+      <button class="primary" id="send" type="button">다섯 AI에게 보내기</button>
+      <p class="status" id="msg" role="status"></p>
+      <p class="note">보내면 단디에게 접수되고, 수집이 끝나면 기록 탭에 답과 종합이 나타납니다. 보통 10분 안팎 걸립니다.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records">
+    <div id="list"><div class="card empty">기록을 불러오는 중입니다…</div></div>
+  </section>
+
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
+    <div class="card guide">
+      <h2>사용법</h2>
+      <ol>
+        <li>질문 탭에서 질문을 쓰고 「다섯 AI에게 보내기」를 누릅니다.</li>
+        <li>단디가 클로드·지피티·제미나이·퍼플렉시티·그록에 보내고 답을 수집합니다.</li>
+        <li>기록 탭에서 종합 결론과, 다섯 답이 어디서 같고 어디서 갈리는지 확인합니다.</li>
+      </ol>
+      <div class="tip">앱으로 설치하면 홈 화면에서 바로 열 수 있습니다. 크롬에서 이 주소를 열고 메뉴(⋮)에서 「앱 설치」를 누르세요. 다른 앱 안에서 열었다면 크롬으로 다시 열어 주세요.</div>
+    </div>
+  </section>
+
+  <p class="version">허브 v11</p>
 </main>
+
+<button id="reportFab" type="button">오류·개선 제보</button>
+
+<div class="backdrop" id="backdrop"></div>
+
+<section class="sheet" id="reportSheet" aria-hidden="true" aria-label="오류·개선 제보">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2>오류·개선 제보</h2>
+    <button class="close" type="button" data-close aria-label="닫기">×</button>
+  </div>
+  <p class="desc">무엇이 잘못됐는지, 어떻게 바뀌면 좋을지 적어 주세요. 단디에게 바로 전달됩니다.</p>
+  <div class="field">
+    <textarea id="reportText" placeholder="제보 내용을 쓰세요"></textarea>
+  </div>
+  <button class="primary" id="reportSend" type="button">제보 보내기</button>
+  <p class="status" id="reportMsg" role="status"></p>
+</section>
+
+<section class="sheet" id="installSheet" aria-hidden="true" aria-label="앱 설치 안내">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2>앱 설치</h2>
+    <button class="close" type="button" data-close aria-label="닫기">×</button>
+  </div>
+  <p class="desc" style="margin-bottom:4px">설치는 크롬에서 이 주소를 열어야 됩니다. 크롬 메뉴(⋮)에서 「앱 설치」를 눌러 주세요. 다른 앱 안에서 열었으면 크롬으로 다시 열어 주세요.</p>
+</section>
+
 <script>
 const KEY="7b524016-a8b5-4f3c-8647-ce917a2230b6";
-async function post(subject,message){const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_key:KEY,subject,message,from_name:"靑林 AI 통합 허브"})});const j=await r.json();if(!j.success)throw new Error("send failed")}
-document.getElementById('send').onclick=async()=>{const p=document.getElementById('prompt').value.trim(),t=document.getElementById('title').value.trim(),m=document.getElementById('msg');if(!p){m.textContent="질문을 써주세요.";return}m.textContent="접수 중…";try{await post("[靑林허브 질문] "+(t||p.slice(0,60)),"제목: "+t+"\n\n질문:\n"+p);m.textContent="접수됐어요. 단디가 수집 중입니다.";document.getElementById('prompt').value="";document.getElementById('title').value=""}catch(e){m.textContent="접수에 실패했어요. 다시 눌러주세요."}};
-document.getElementById('reportBtn').onclick=()=>document.getElementById('reportCard').classList.toggle('hidden');
-document.getElementById('reportSend').onclick=async()=>{const v=document.getElementById('reportText').value.trim(),m=document.getElementById('reportMsg');if(!v)return;try{await post("[단디 소관업무] 靑林 AI 통합 허브 오류·개선 제보",v);m.textContent="제보됐어요."}catch(e){m.textContent="실패했어요."}};
-async function load(){try{const r=await fetch("./data.json?t="+Date.now());const d=await r.json();document.getElementById('list').innerHTML=d.sessions.map(s=>`<article class="card"><span class="badge">${s.status==="done"?"수집 완료":"수집 중"}</span> <small>${s.updatedAt||""} · 답 ${s.answerCount||0}/5</small><h3>${s.title}</h3><p>${s.synthesis||""}</p>${s.consensus?`<details><summary>합의</summary><p>${s.consensus}</p></details>`:""}${s.dissent?`<details><summary>갈림</summary><p>${s.dissent}</p></details>`:""}</article>`).join("")}catch(e){document.getElementById('list').textContent="기록을 불러오지 못했어요."}}
+const $=id=>document.getElementById(id);
+async function post(subject,message){
+  const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_key:KEY,subject,message,from_name:"靑林 AI 통합 허브"})});
+  const j=await r.json();
+  if(!j.success)throw new Error("send failed");
+}
+
+/* 탭 */
+document.querySelectorAll('.tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.panel));
+  });
+});
+
+/* 질문 보내기 */
+$('send').addEventListener('click',async()=>{
+  const p=$('prompt').value.trim(),t=$('title').value.trim(),m=$('msg'),btn=$('send');
+  if(!p){m.className='status err';m.textContent='질문을 써 주세요.';$('prompt').focus();return;}
+  btn.disabled=true;m.className='status';m.textContent='접수 중입니다…';
+  try{
+    await post("[靑林허브 질문] "+(t||p.slice(0,60)),"제목: "+t+"\n\n질문:\n"+p);
+    m.className='status ok';m.textContent='접수됐어요. 단디가 다섯 AI 답을 수집 중입니다.';
+    $('prompt').value='';$('title').value='';
+  }catch(e){
+    m.className='status err';m.textContent='접수에 실패했어요. 다시 눌러 주세요.';
+  }finally{btn.disabled=false;}
+});
+
+/* 바텀시트 */
+let openSheetEl=null;
+function openSheet(el){
+  closeSheet();
+  openSheetEl=el;
+  $('backdrop').classList.add('open');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden','false');
+}
+function closeSheet(){
+  $('backdrop').classList.remove('open');
+  document.querySelectorAll('.sheet').forEach(s=>{s.classList.remove('open');s.setAttribute('aria-hidden','true');});
+  openSheetEl=null;
+}
+$('backdrop').addEventListener('click',closeSheet);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+
+/* 오류·개선 제보 */
+$('reportFab').addEventListener('click',()=>{openSheet($('reportSheet'));setTimeout(()=>$('reportText').focus(),280);});
+$('reportSend').addEventListener('click',async()=>{
+  const v=$('reportText').value.trim(),m=$('reportMsg'),btn=$('reportSend');
+  if(!v){m.className='status err';m.textContent='제보 내용을 써 주세요.';return;}
+  btn.disabled=true;m.className='status';m.textContent='보내는 중입니다…';
+  try{
+    await post("[단디 소관업무] 靑林 AI 통합 허브 오류·개선 제보",v);
+    m.className='status ok';m.textContent='제보됐어요. 고맙습니다.';
+    $('reportText').value='';
+    setTimeout(closeSheet,900);
+  }catch(e){
+    m.className='status err';m.textContent='실패했어요. 다시 눌러 주세요.';
+  }finally{btn.disabled=false;}
+});
+
+/* 기록 */
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function load(){
+  try{
+    const r=await fetch("./data.json?t="+Date.now());
+    const d=await r.json();
+    const sessions=d.sessions||[];
+    if(!sessions.length){
+      $('list').innerHTML='<div class="card empty">아직 기록이 없습니다.<br>질문 탭에서 첫 질문을 보내 보세요.</div>';
+      return;
+    }
+    $('list').innerHTML=sessions.map(s=>`
+      <article class="card record">
+        <div class="record-head">
+          <span class="badge ${s.status==="done"?"done":"ing"}">${s.status==="done"?"수집 완료":"수집 중"}</span>
+          <span class="record-meta">${esc(s.updatedAt||"")} · 답 ${s.answerCount||0}/5</span>
+        </div>
+        <h3>${esc(s.title)}</h3>
+        <p>${esc(s.synthesis||"")}</p>
+        ${s.consensus?`<details><summary>합의</summary><p>${esc(s.consensus)}</p></details>`:""}
+        ${s.dissent?`<details><summary>갈림</summary><p>${esc(s.dissent)}</p></details>`:""}
+      </article>`).join("");
+  }catch(e){
+    $('list').innerHTML='<div class="card empty">기록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
+  }
+}
 load();setInterval(load,60000);
-let deferred;const ib=document.getElementById('install');
-if(matchMedia('(display-mode: standalone)').matches)ib.classList.add('hidden');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.classList.remove('hidden')});
-ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;ib.classList.add('hidden')}else{document.getElementById('installMsg').classList.remove('hidden')}};
+
+/* 앱 설치 */
+let deferred=null;
+const ib=$('install');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone)ib.classList.add('hidden');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)ib.classList.remove('hidden');});
+ib.addEventListener('click',async()=>{
+  if(deferred){
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred=null;
+    ib.classList.add('hidden');
+  }else{
+    openSheet($('installSheet'));
+  }
+});
 addEventListener('appinstalled',()=>ib.classList.add('hidden'));
-if('serviceWorker' in navigator){let reloaded=false;const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register('./sw.js')}
-</script></body></html>
+
+/* 서비스 워커 */
+if('serviceWorker' in navigator){
+  let reloaded=false;
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(hadController&&!reloaded){reloaded=true;location.reload();}
+  });
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
