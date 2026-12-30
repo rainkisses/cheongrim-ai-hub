@@ -60,6 +60,12 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:" 펼치기";color:var(--blue);font-size:13px;font-weight:600}
 details[open] summary::after{content:" 접기"}
 details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
+.answers{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.answer{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fbfcfe}
+.answer-head{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14.5px;color:var(--navy2)}
+.answer-head i{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid rgba(15,39,68,.18)}
+.answer-body{margin-top:8px;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:14.5px;line-height:1.7;color:#2c3e55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;padding-right:4px}
+
 .empty{text-align:center;color:var(--muted);padding:44px 18px;font-size:15px}
 .guide ol{margin:6px 0 0;padding-left:22px}
 .guide li{margin:9px 0;font-size:15px}
@@ -143,7 +149,7 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
     </div>
   </section>
 
-  <p class="version">허브 v11</p>
+  <p class="version">허브 v12</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -240,6 +246,24 @@ $('reportSend').addEventListener('click',async()=>{
 
 /* 기록 */
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const PROVIDERS=[
+  ['claude','클로드','#d97757'],
+  ['chatgpt','지피티','#10a37f'],
+  ['gemini','제미나이','#4285f4'],
+  ['perplexity','퍼플렉시티','#20808d'],
+  ['grok','그록','#9aa7b5']
+];
+function answersHtml(s){
+  const a=s.answers||{};
+  const items=PROVIDERS.filter(([k])=>a[k]).map(([k,name,color])=>`
+    <div class="answer">
+      <div class="answer-head"><i style="background:${color}"></i>${name}</div>
+      <div class="answer-body">${esc(a[k])}</div>
+    </div>`).join("");
+  if(!items)return "";
+  return `<details class="answers"><summary>각자 원문</summary>${items}</details>`;
+}
 async function load(){
   try{
     const r=await fetch("./data.json?t="+Date.now());
@@ -259,6 +283,7 @@ async function load(){
         <p>${esc(s.synthesis||"")}</p>
         ${s.consensus?`<details><summary>합의</summary><p>${esc(s.consensus)}</p></details>`:""}
         ${s.dissent?`<details><summary>갈림</summary><p>${esc(s.dissent)}</p></details>`:""}
+        ${answersHtml(s)}
       </article>`).join("");
   }catch(e){
     $('list').innerHTML='<div class="card empty">기록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
