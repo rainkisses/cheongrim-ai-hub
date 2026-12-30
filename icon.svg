@@ -1,25 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4285f4"/>
+      <stop offset="0.55" stop-color="#9b72cb"/>
+      <stop offset="1" stop-color="#d96570"/>
+    </linearGradient>
+  </defs>
   <rect width="512" height="512" rx="96" fill="#0f2744"/>
-  <!-- five AI nodes connected to one central hub -->
-  <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round">
-    <line x1="256" y1="256" x2="256" y2="118"/>
-    <line x1="256" y1="256" x2="387" y2="213"/>
-    <line x1="256" y1="256" x2="337" y2="368"/>
-    <line x1="256" y1="256" x2="175" y2="368"/>
-    <line x1="256" y1="256" x2="125" y2="213"/>
+  <!-- links from the five AIs to the central hub -->
+  <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="12" stroke-linecap="round">
+    <line x1="256" y1="256" x2="256" y2="108"/>
+    <line x1="256" y1="256" x2="400" y2="208"/>
+    <line x1="256" y1="256" x2="345" y2="372"/>
+    <line x1="256" y1="256" x2="167" y2="372"/>
+    <line x1="256" y1="256" x2="112" y2="208"/>
   </g>
-  <g stroke="#ffffff" stroke-width="8">
-    <circle cx="256" cy="118" r="48" fill="#38bdf8"/>
-    <circle cx="387" cy="213" r="48" fill="#34d399"/>
-    <circle cx="337" cy="368" r="48" fill="#fbbf24"/>
-    <circle cx="175" cy="368" r="48" fill="#f472b6"/>
-    <circle cx="125" cy="213" r="48" fill="#a78bfa"/>
+  <!-- white badges -->
+  <g fill="#ffffff">
+    <circle cx="256" cy="108" r="60"/>
+    <circle cx="400" cy="208" r="60"/>
+    <circle cx="345" cy="372" r="60"/>
+    <circle cx="167" cy="372" r="60"/>
+    <circle cx="112" cy="208" r="60"/>
   </g>
+
+  <!-- Claude: terracotta sunburst (simplified) -->
+  <g transform="translate(256 108)" stroke="#d97757" stroke-width="11" stroke-linecap="round">
+    <line x1="0" y1="-13" x2="0" y2="-36"/>
+    <line x1="9" y1="-10" x2="23" y2="-28"/>
+    <line x1="12" y1="-4" x2="34" y2="-11"/>
+    <line x1="12" y1="4" x2="34" y2="11"/>
+    <line x1="9" y1="10" x2="23" y2="28"/>
+    <line x1="0" y1="13" x2="0" y2="36"/>
+    <line x1="-9" y1="10" x2="-23" y2="28"/>
+    <line x1="-12" y1="4" x2="-34" y2="11"/>
+    <line x1="-12" y1="-4" x2="-34" y2="-11"/>
+    <line x1="-9" y1="-10" x2="-23" y2="-28"/>
+  </g>
+
+  <!-- ChatGPT: teal interlocking knot (simplified) -->
+  <g transform="translate(400 208)" fill="none" stroke="#10a37f" stroke-width="10">
+    <ellipse cx="0" cy="0" rx="37" ry="20"/>
+    <ellipse cx="0" cy="0" rx="37" ry="20" transform="rotate(60)"/>
+    <ellipse cx="0" cy="0" rx="37" ry="20" transform="rotate(120)"/>
+  </g>
+
+  <!-- Gemini: blue-purple-pink four-point sparkle (simplified) -->
+  <path transform="translate(345 372)" fill="url(#gem)"
+        d="M0,-40 C5,-13 13,-5 40,0 C13,5 5,13 0,40 C-5,13 -13,5 -40,0 C-13,-5 -5,-13 0,-40 Z"/>
+
+  <!-- Perplexity: teal layered pages (simplified) -->
+  <g transform="translate(167 372)" fill="none" stroke="#20808d" stroke-width="11"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-24,-34 V34"/>
+    <path d="M-24,-34 L28,-17 L-24,0"/>
+    <path d="M-24,0 L28,17 L-24,34"/>
+  </g>
+
+  <!-- Grok: black bold X (simplified) -->
+  <g transform="translate(112 208)" stroke="#000000" stroke-width="17" stroke-linecap="round">
+    <line x1="-27" y1="-31" x2="27" y2="31"/>
+    <line x1="27" y1="-31" x2="-27" y2="31"/>
+  </g>
+
   <!-- central hub: gathered answers, compared and summarised -->
-  <circle cx="256" cy="256" r="66" fill="#ffffff"/>
-  <g stroke="#0f2744" stroke-width="13" stroke-linecap="round">
-    <line x1="222" y1="232" x2="290" y2="232"/>
-    <line x1="222" y1="256" x2="290" y2="256"/>
-    <line x1="222" y1="280" x2="266" y2="280"/>
+  <circle cx="256" cy="256" r="54" fill="#ffffff"/>
+  <g stroke="#0f2744" stroke-width="12" stroke-linecap="round">
+    <line x1="228" y1="234" x2="284" y2="234"/>
+    <line x1="228" y1="256" x2="284" y2="256"/>
+    <line x1="228" y1="278" x2="264" y2="278"/>
   </g>
 </svg>
