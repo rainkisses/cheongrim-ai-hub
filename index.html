@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>靑林 AI 통합 허브</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0f2744">
-<link rel="icon" href="./icon.svg?v=7"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fcheongrim-ai-hub%2Ficon.svg%3Fv%3D7&w=180&h=180&output=png">
+<title>靑林 AI 통합 허브</title><link rel="manifest" href="./manifest.webmanifest?v=8"><meta name="theme-color" content="#0f2744">
+<link rel="icon" href="./icon-v8.svg"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fcheongrim-ai-hub%2Ficon-v8.svg&w=180&h=180&output=png">
 <style>*{box-sizing:border-box;word-break:keep-all}body{margin:0;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#f8fafc;color:#12233a;line-height:1.65}
 header{background:#0f2744;color:#fff;padding:28px 20px}header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.85}
 main{max-width:860px;margin:0 auto;padding:20px 16px 60px}.card{background:#fff;border:1px solid #dde5ee;border-radius:16px;padding:18px;margin:14px 0}
@@ -11,7 +11,7 @@ button.ghost{background:#eef3f8;color:#12233a}.row{display:flex;gap:10px;flex-wr
 small{color:#5b6b7d}.hidden{display:none}</style></head><body>
 <header><h1>靑林 AI 통합 허브</h1><p>질문을 쓰면 단디가 클로드·지피티·제미나이·퍼플렉시티·그록 5개 답을 모아 비교합니다.</p></header>
 <main>
-<div class="row"><button id="install">앱 설치</button><button id="reportBtn" class="ghost">오류·개선 제보</button></div><p id="installMsg" class="hidden"><small>설치 창이 안 뜨면 브라우저 메뉴(⋮)에서 「앱 설치」 또는 「홈 화면에 추가」를 눌러주세요. 이미 설치돼 있으면 홈 화면의 「靑林 허브」 아이콘으로 여시면 됩니다.</small></p>
+<div class="row"><button id="install">앱 설치</button><button id="reportBtn" class="ghost">오류·개선 제보</button></div><p id="installMsg" class="hidden"><small>설치는 크롬에서 이 주소를 열어야 됩니다. 크롬 메뉴(⋮)에서 「앱 설치」를 눌러주세요. 다른 앱 안에서 열었으면 크롬으로 다시 열어주세요.</small></p>
 <section class="card"><h2>새 질문</h2>
 <input id="title" placeholder="제목 (선택)"><p></p>
 <textarea id="prompt" placeholder="다섯 AI에게 공통으로 물을 질문을 쓰세요"></textarea><p></p>
@@ -19,7 +19,7 @@ small{color:#5b6b7d}.hidden{display:none}</style></head><body>
 <p><small>보내면 단디에게 접수되고, 수집이 끝나면 아래 기록에 답과 종합이 나타납니다. 보통 10분 안팎 걸립니다.</small></p></section>
 <section class="card hidden" id="reportCard"><h2>오류·개선 제보</h2><textarea id="reportText" placeholder="무엇이 잘못됐는지 적어주세요"></textarea><p></p><button id="reportSend">제보 보내기</button> <span id="reportMsg"></span></section>
 <h2>기록</h2><div id="list">불러오는 중…</div>
-<section class="card"><h2>사용법</h2><p>1. 질문을 쓰고 보내기를 누릅니다.<br>2. 단디가 다섯 AI에 보내고 답을 수집합니다.<br>3. 이 화면 기록에서 종합 결론을 확인합니다.<br>앱 설치: 브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 누르세요.</p></section>
+<section class="card"><h2>사용법</h2><p>1. 질문을 쓰고 보내기를 누릅니다.<br>2. 단디가 다섯 AI에 보내고 답을 수집합니다.<br>3. 이 화면 기록에서 종합 결론을 확인합니다.<br>앱 설치: 크롬에서 이 주소를 열고 크롬 메뉴(⋮)에서 「앱 설치」를 누르세요.</p></section>
 </main>
 <script>
 const KEY="7b524016-a8b5-4f3c-8647-ce917a2230b6";
