@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>靑林 AI 통합 허브</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0f2744">
-<link rel="icon" href="./icon.svg?v=6"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fcheongrim-ai-hub%2Ficon.svg%3Fv%3D6&w=180&h=180&output=png">
+<link rel="icon" href="./icon.svg?v=7"><link rel="apple-touch-icon" href="https://wsrv.nl/?url=rainkisses.github.io%2Fcheongrim-ai-hub%2Ficon.svg%3Fv%3D7&w=180&h=180&output=png">
 <style>*{box-sizing:border-box;word-break:keep-all}body{margin:0;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#f8fafc;color:#12233a;line-height:1.65}
 header{background:#0f2744;color:#fff;padding:28px 20px}header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.85}
 main{max-width:860px;margin:0 auto;padding:20px 16px 60px}.card{background:#fff;border:1px solid #dde5ee;border-radius:16px;padding:18px;margin:14px 0}
@@ -11,7 +11,7 @@ button.ghost{background:#eef3f8;color:#12233a}.row{display:flex;gap:10px;flex-wr
 small{color:#5b6b7d}.hidden{display:none}</style></head><body>
 <header><h1>靑林 AI 통합 허브</h1><p>질문을 쓰면 단디가 클로드·지피티·제미나이·퍼플렉시티·그록 5개 답을 모아 비교합니다.</p></header>
 <main>
-<div class="row"><button id="install" class="hidden">앱 설치</button><button id="reportBtn" class="ghost">오류·개선 제보</button></div>
+<div class="row"><button id="install">앱 설치</button><button id="reportBtn" class="ghost">오류·개선 제보</button></div><p id="installMsg" class="hidden"><small>설치 창이 안 뜨면 브라우저 메뉴(⋮)에서 「앱 설치」 또는 「홈 화면에 추가」를 눌러주세요. 이미 설치돼 있으면 홈 화면의 「靑林 허브」 아이콘으로 여시면 됩니다.</small></p>
 <section class="card"><h2>새 질문</h2>
 <input id="title" placeholder="제목 (선택)"><p></p>
 <textarea id="prompt" placeholder="다섯 AI에게 공통으로 물을 질문을 쓰세요"></textarea><p></p>
@@ -32,7 +32,7 @@ load();setInterval(load,60000);
 let deferred;const ib=document.getElementById('install');
 if(matchMedia('(display-mode: standalone)').matches)ib.classList.add('hidden');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;ib.classList.remove('hidden')});
-ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;ib.classList.add('hidden')}};
+ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;ib.classList.add('hidden')}else{document.getElementById('installMsg').classList.remove('hidden')}};
 addEventListener('appinstalled',()=>ib.classList.add('hidden'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>
