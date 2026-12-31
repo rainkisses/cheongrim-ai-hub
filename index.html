@@ -42,6 +42,12 @@ input,textarea{width:100%;padding:13px 14px;border:1.5px solid #cbd6e2;border-ra
 input:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(14,124,196,.15)}
 textarea{min-height:128px;resize:vertical}
 .field{margin-bottom:14px}
+.type-row{display:flex;flex-wrap:wrap;gap:7px}
+.type-chip{border:1.5px solid var(--line);background:#f4f7fb;color:var(--navy2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;transition:border-color .15s,background .15s}
+.type-chip:active{transform:translateY(1px)}
+.type-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.type-desc{margin:9px 2px 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.badge.type{background:#e8f1fa;color:var(--navy2)}
 .primary{width:100%;background:var(--blue);color:#fff;border:0;border-radius:13px;padding:15px 0;font-size:16.5px;font-weight:800;box-shadow:0 4px 14px rgba(14,124,196,.3)}
 .primary:active{transform:translateY(1px)}
 .primary:disabled{opacity:.55;box-shadow:none}
@@ -198,10 +204,15 @@ details .copy-btn{float:right;margin-top:8px}
   <section class="panel active" id="panel-ask" role="tabpanel" aria-labelledby="tab-ask">
     <div class="card">
       <h2>새 질문</h2>
-      <p class="desc">다섯 AI에게 같은 질문을 보내고, 단디가 답을 모아 종합합니다.</p>
+      <p class="desc">유형을 고르면 각 AI가 맡을 역할이 자동으로 붙고, 단디가 답을 모아 종합합니다.</p>
       <div class="field">
         <label for="title">제목 <span style="font-weight:400">(선택)</span></label>
         <input id="title" type="text" placeholder="기록에 남을 제목">
+      </div>
+      <div class="field">
+        <label id="typeLabel">질문 유형</label>
+        <div class="type-row" role="group" aria-labelledby="typeLabel" id="typeRow"></div>
+        <p class="type-desc" id="typeDesc"></p>
       </div>
       <div class="field">
         <label for="prompt">질문</label>
@@ -221,7 +232,7 @@ details .copy-btn{float:right;margin-top:8px}
     <div class="card guide">
       <h2>사용법</h2>
       <ol>
-        <li>질문 탭에서 질문을 쓰고 「다섯 AI에게 보내기」를 누릅니다.</li>
+        <li>질문 탭에서 유형을 고르고 질문을 쓴 뒤 「다섯 AI에게 보내기」를 누릅니다. 유형에 따라 각 AI가 맡을 역할이 자동으로 붙습니다.</li>
         <li>단디가 Claude·ChatGPT·Gemini·Perplexity·Grok에 보내고 답을 수집합니다.</li>
         <li>보낸 직후 수집 화면이 뜨고, 답이 모이면 그 자리에서 종합 결론과 다섯 답을 확인합니다.</li>
       </ol>
@@ -229,7 +240,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v17</p>
+  <p class="version">허브 v18</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -329,15 +340,35 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
   btn.addEventListener('click',()=>activateTab(btn.dataset.panel));
 });
 
+/* 질문 유형 프리셋 */
+const TYPES=[
+  ['전부비교형','다섯 AI가 같은 질문에 답하고, 합의와 갈림을 비교합니다.'],
+  ['자료조사형','Perplexity가 출처를 붙여 조사하고, Gemini가 최신 정보를 보완하고, Claude가 근거가 약한 곳을 지적합니다.'],
+  ['기획·총괄형','ChatGPT가 구조와 계획을 세우고, Claude가 반론과 리스크를 짚고, Gemini가 실행 방안을 냅니다.'],
+  ['문서검토형','Claude가 꼼꼼히 검토하고, ChatGPT가 다듬은 안을 내고, Perplexity가 사실을 확인합니다.'],
+  ['구글연동·실행형','Gemini가 메일·문서·일정 쪽을 맡고, ChatGPT가 정리하고, Grok이 빠르게 확인합니다.'],
+  ['빠른확인형','Grok과 Gemini가 먼저 답하고, 나머지는 짧게 거듭니다.']
+];
+let selectedType='전부비교형';
+function renderTypes(){
+  $('typeRow').innerHTML=TYPES.map(([name])=>`<button type="button" class="type-chip" data-type="${name}" aria-pressed="${name===selectedType}">${name}</button>`).join('');
+  $('typeDesc').textContent=(TYPES.find(([n])=>n===selectedType)||[])[1]||'';
+}
+$('typeRow').addEventListener('click',e=>{
+  const b=e.target.closest('.type-chip');if(!b)return;
+  selectedType=b.dataset.type;renderTypes();
+});
+renderTypes();
+
 /* 질문 보내기 */
 $('send').addEventListener('click',async()=>{
   const p=$('prompt').value.trim(),t=$('title').value.trim(),m=$('msg'),btn=$('send');
   if(!p){m.className='status err';m.textContent='질문을 써 주세요.';$('prompt').focus();return;}
   btn.disabled=true;m.className='status';m.textContent='접수 중입니다…';
   try{
-    await post("[靑林허브 질문] "+(t||p.slice(0,60)),"제목: "+t+"\n\n질문:\n"+p);
+    await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+"\n\n질문:\n"+p);
     m.className='status ok';m.textContent='접수됐어요. 단디가 다섯 AI 답을 수집 중입니다.';
-    pending={title:t||p.slice(0,60),prompt:p,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
+    pending={title:t||p.slice(0,60),prompt:p,type:selectedType,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
     try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
     $('prompt').value='';$('title').value='';
     activateTab('panel-records');
@@ -530,6 +561,7 @@ function pendingHtml(){
   return `<article class="card record pending" id="pendingCard">
     <div class="record-head">
       <span class="badge ing">수집 중</span>
+      ${pending.type?`<span class="badge type">${esc(pending.type)}</span>`:''}
       <span class="record-meta">경과 <span class="elapsed" id="pendingElapsed">${elapsedText()}</span></span>
     </div>
     <h3>${esc(pending.title)}</h3>
@@ -543,6 +575,7 @@ function recordHtml(s,idx){
   return `<article class="card record${freshId!==null&&String(s.id)===freshId?' fresh':''}">
     <div class="record-head">
       <span class="badge ${s.status==="done"?"done":"ing"}">${s.status==="done"?"수집 완료":"수집 중"}</span>
+      ${s.type?`<span class="badge type">${esc(s.type)}</span>`:''}
       <span class="record-meta">${esc(s.updatedAt||"")} · 답 ${s.answerCount||0}/5</span>
     </div>
     <h3>${esc(s.title)}</h3>
@@ -565,7 +598,7 @@ function renderList(){
       clearPending();
     }
   }
-  const sig=JSON.stringify(sessions.map(x=>[x.id,x.status,x.answerCount,x.updatedAt,(x.synthesis||'').length]))+'|'+(pending?pending.sentAt:'')+'|'+(freshId||'');
+  const sig=JSON.stringify(sessions.map(x=>[x.id,x.status,x.answerCount,x.updatedAt,x.type||'',(x.synthesis||'').length]))+'|'+(pending?pending.sentAt:'')+'|'+(freshId||'');
   if(sig===lastSig)return;
   lastSig=sig;
   const cards=sessions.map((x,idx)=>recordHtml(x,idx)).join('');
