@@ -261,7 +261,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v23</p>
+  <p class="version">허브 v24</p>
 </main>
 
 <button id="errorFab" type="button" class="hidden">오류 0건 · 내용 보기/복사</button>
@@ -345,6 +345,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 const KEY="7b524016-a8b5-4f3c-8647-ce917a2230b6";
 const $=id=>document.getElementById(id);
+const SUPABASE_URL="https://acekvofdqoiahfjkzpod.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_-jKVjkM4VVPFne9ag7cY7A_B3AbpA-L";
+async function postQueue(payload){
+  const r=await fetch(SUPABASE_URL+"/rest/v1/hub_queue",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Prefer":"return=minimal"},body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error("queue insert failed: "+r.status);
+}
 async function post(subject,message){
   const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_key:KEY,subject,message,from_name:"靑林 AI 통합 허브"})});
   const j=await r.json();
@@ -411,7 +417,11 @@ $('send').addEventListener('click',async()=>{
   btn.disabled=true;m.className='status';m.textContent='접수 중입니다…';
   try{
     const followText=followUp?("\n이어지는 기록: "+followUp.id+"번\n이전 질문: "+followUp.question+"\n이전 종합 요약: "+followUp.synthesis):"";
-    await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
+    try{
+      await postQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null});
+    }catch(qe){
+      await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
+    }
     m.className='status ok';m.textContent='접수됐어요. 단디가 다섯 AI 답을 수집 중입니다.';
     pending={title:t||p.slice(0,60),prompt:p,type:selectedType,followOf:followUp?followUp.id:null,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
     followUp=null;renderFollowBanner();
