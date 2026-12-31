@@ -261,7 +261,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v24</p>
+  <p class="version">허브 v25</p>
 </main>
 
 <button id="errorFab" type="button" class="hidden">오류 0건 · 내용 보기/복사</button>
@@ -418,7 +418,7 @@ $('send').addEventListener('click',async()=>{
   try{
     const followText=followUp?("\n이어지는 기록: "+followUp.id+"번\n이전 질문: "+followUp.question+"\n이전 종합 요약: "+followUp.synthesis):"";
     try{
-      await postQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null,status:'pending'});
+      await postQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null,status:'new'});
     }catch(qe){
       await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
     }
