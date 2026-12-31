@@ -418,7 +418,7 @@ $('send').addEventListener('click',async()=>{
   try{
     const followText=followUp?("\n이어지는 기록: "+followUp.id+"번\n이전 질문: "+followUp.question+"\n이전 종합 요약: "+followUp.synthesis):"";
     try{
-      await postQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null});
+      await postQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null,status:'pending'});
     }catch(qe){
       await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
     }
