@@ -163,6 +163,11 @@ details .copy-btn{float:right;margin-top:8px}
 #errorCopy{background:#b3261e;color:#fff}
 #errorClose{background:#eef3f8;color:var(--ink)}
 @media (min-width:640px){header{padding:30px 24px 22px}header h1{font-size:27px}.card{padding:24px 24px}}
+.stage-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}
+.stage-step{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line,#dbe4ef);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;color:var(--muted,#64748b);background:#f8fafc;word-break:keep-all}
+.stage-step.done{background:var(--greenbg,#e7f6ee);color:var(--green,#15803d);border-color:transparent}
+.stage-step.now{background:#fff7e6;color:var(--amber,#b45309);border-color:#f2d492;animation:hubPulse 2.5s ease-in-out infinite}
+.stage-arrow{color:var(--muted,#94a3b8);font-size:12px}
 </style>
 </head>
 <body>
@@ -254,7 +259,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v20</p>
+  <p class="version">허브 v21</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -356,13 +361,29 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
 
 /* 질문 유형 프리셋 */
 const TYPES=[
-  ['전부비교형','다섯 AI가 같은 질문에 답하고, 합의와 갈림을 비교합니다.'],
-  ['자료조사형','Perplexity가 출처를 붙여 조사하고, Gemini가 최신 정보를 보완하고, Claude가 근거가 약한 곳을 지적합니다.'],
-  ['기획·총괄형','ChatGPT가 구조와 계획을 세우고, Claude가 반론과 리스크를 짚고, Gemini가 실행 방안을 냅니다.'],
-  ['문서검토형','Claude가 꼼꼼히 검토하고, ChatGPT가 다듬은 안을 내고, Perplexity가 사실을 확인합니다.'],
-  ['구글연동·실행형','Gemini가 메일·문서·일정 쪽을 맡고, ChatGPT가 정리하고, Grok이 빠르게 확인합니다.'],
-  ['빠른확인형','Grok과 Gemini가 먼저 답하고, 나머지는 짧게 거듭니다.']
+  ['전부비교형','다섯 AI가 같은 질문에 동시에 답하고, 합의와 갈림을 비교합니다. (병렬)'],
+  ['자료조사형','순차 루프: 1단계 Perplexity·ChatGPT 조사(출처 URL 필수) → 2단계 Gemini 최신 보완·Claude 근거 반박(앞 조사 첨부) → 3단계 종합 정리.'],
+  ['기획·총괄형','순차 루프: 1단계 ChatGPT 구조·계획 → 2단계 Claude 반론·리스크(앞 답 첨부) → 3단계 Gemini 실행 방안(앞 답들 첨부) 후 종합.'],
+  ['문서검토형','순차 루프: 1단계 Claude 검토 → 2단계 ChatGPT 다듬은 안(검토 첨부) → 3단계 Perplexity 사실 확인 후 종합.'],
+  ['구글연동·실행형','순차 루프: 1단계 Gemini 구글 연동 관점 → 2단계 ChatGPT 실행 순서 정리(앞 답 첨부) → 3단계 Grok 확인 후 종합.'],
+  ['빠른확인형','속도 목적이라 병렬로 갑니다. Grok과 Gemini가 먼저 답하고, 나머지는 짧게 거듭니다.']
 ];
+const PIPELINES={
+  '자료조사형':['1단계 조사','2단계 보완·반박','3단계 정리'],
+  '기획·총괄형':['1단계 구조·계획','2단계 반론','3단계 실행 방안'],
+  '문서검토형':['1단계 검토','2단계 다듬은 안','3단계 사실 확인'],
+  '구글연동·실행형':['1단계 구글 연동','2단계 실행 순서','3단계 확인']
+};
+function stageHtml(s){
+  const labels=PIPELINES[s.type];if(!labels)return'';
+  const cur=s.status==='done'?labels.length+1:(s.stage||1);
+  const steps=labels.map((lb,i)=>{
+    const n=i+1,cls=n<cur?'done':(n===cur?'now':'');
+    const mark=n<cur?'✓ ':(n===cur?'▶ ':'');
+    return `<span class="stage-step ${cls}">${mark}${esc(lb)}</span>`;
+  }).join('<span class="stage-arrow">→</span>');
+  return `<div class="stage-flow" aria-label="단계 진행">${steps}</div>`;
+}
 let selectedType='전부비교형';
 let followUp=null;
 function renderTypes(){
@@ -618,6 +639,7 @@ function recordHtml(s,idx){
     </div>
     <h3>${esc(s.title)}</h3>
     ${s.question?`<div class="question-box"><div class="question-head"><span class="q-label">질문</span><button type="button" class="copy-btn" data-copy-field="${idx}:question">질문 복사</button></div><div class="question-text">${esc(s.question)}</div></div>`:''}
+    ${stageHtml(s)}
     ${s.synthesis?`<div class="synth-head"><button type="button" class="copy-btn" data-copy-field="${idx}:synthesis">종합 복사</button></div><div class="md">${renderMd(s.synthesis)}</div>`:`<p>${s.status==="done"?"":"답이 도착하는 대로 아래 로고가 켜져요. 눌러서 바로 볼 수 있고, 다 모이면 종합이 나타납니다."}</p>`}
     ${s.consensus?`<details><summary>합의</summary><button type="button" class="copy-btn" data-copy-field="${idx}:consensus">복사</button><div class="md" style="margin-top:8px">${renderMd(s.consensus)}</div></details>`:""}
     ${s.dissent?`<details><summary>갈림</summary><button type="button" class="copy-btn" data-copy-field="${idx}:dissent">복사</button><div class="md" style="margin-top:8px">${renderMd(s.dissent)}</div></details>`:""}
@@ -638,7 +660,7 @@ function renderList(){
       clearPending();
     }
   }
-  const sig=JSON.stringify(sessions.map(x=>[x.id,x.status,x.answerCount,x.updatedAt,x.type||'',(x.synthesis||'').length]))+'|'+(pending?pending.sentAt:'')+'|'+(freshId||'');
+  const sig=JSON.stringify(sessions.map(x=>[x.id,x.status,x.answerCount,x.updatedAt,x.type||'',x.stage||0,(x.synthesis||'').length]))+'|'+(pending?pending.sentAt:'')+'|'+(freshId||'');
   if(sig===lastSig)return;
   lastSig=sig;
   const cards=sessions.map((x,idx)=>recordHtml(x,idx)).join('');
