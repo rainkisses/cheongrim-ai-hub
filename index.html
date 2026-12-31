@@ -82,7 +82,27 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
 .answer-head .ai-badge{width:28px;height:28px}
 .answer-head .ai-badge svg{width:19px;height:19px}
 .answer-head .ai-badge.perplexity svg{width:15px;height:19px}
-.answer-body{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:14.5px;line-height:1.7;color:#2c3e55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;padding-right:4px}
+.md{word-break:keep-all;overflow-wrap:break-word}
+.md p{margin:0 0 10px}
+.md p:last-child{margin-bottom:0}
+.md h4,.md h5,.md h6{margin:16px 0 8px;color:var(--navy);line-height:1.4}
+.md h4{font-size:16.5px}.md h5{font-size:15.5px}.md h6{font-size:14.5px}
+.md h4:first-child,.md h5:first-child,.md h6:first-child{margin-top:0}
+.md ul,.md ol{margin:6px 0 12px;padding-left:22px}
+.md li{margin:4px 0}
+.md code{background:#eef3f8;border-radius:5px;padding:1px 5px;font-size:.92em}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px}
+.md table{border-collapse:collapse;width:100%;min-width:420px;font-size:13.5px;background:#fff}
+.md th,.md td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all}
+.md th{background:#eef3f8;color:var(--navy);font-weight:800;white-space:nowrap}
+.md tr:last-child td{border-bottom:0}
+.copy-btn{margin-left:auto;flex:none;background:#eef3f8;color:var(--navy2);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:800}
+.copy-btn:active{background:#dbe7f3}
+.copy-btn.done{background:var(--greenbg);color:var(--green);border-color:#bfe0c9}
+.synth-head{display:flex;align-items:center;margin-bottom:6px}
+.synth-head .copy-btn{margin-left:auto}
+details .copy-btn{float:right;margin-top:8px}
+.answer-body{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:14.5px;line-height:1.7;color:#2c3e55;word-break:keep-all;overflow-wrap:break-word;padding-right:4px;user-select:text;-webkit-user-select:text}
 .pending{border-color:#f0d9a8;background:linear-gradient(180deg,#fffdf6,#fff)}
 .pending .q{color:var(--muted);font-size:14px;margin-top:2px}
 .pending .wait{margin-top:12px;font-size:14.5px;color:#2c3e55}
@@ -209,7 +229,7 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
     </div>
   </section>
 
-  <p class="version">허브 v16</p>
+  <p class="version">허브 v17</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -367,6 +387,88 @@ $('reportSend').addEventListener('click',async()=>{
 /* 기록 */
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+
+/* 마크다운 경량 렌더러 (자체 구현, 이스케이프 필수) */
+function mdInline(t){
+  let h=esc(t);
+  h=h.replace(/`([^`]+)`/g,'<code>$1</code>');
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  return h;
+}
+function splitRow(line){
+  let t=line.trim();
+  if(t.startsWith('|'))t=t.slice(1);
+  if(t.endsWith('|'))t=t.slice(0,-1);
+  return t.split('|').map(c=>c.trim());
+}
+function isSepRow(line){
+  if(!line||!line.includes('-'))return false;
+  const cells=splitRow(line);
+  return cells.length>0&&cells.every(c=>/^:?-{2,}:?$/.test(c));
+}
+function renderMd(src){
+  const lines=String(src??'').replace(/\r\n?/g,'\n').split('\n');
+  let out='',i=0,listType=null,para=[];
+  const flushPara=()=>{if(para.length){out+='<p>'+para.map(mdInline).join('<br>')+'</p>';para=[];}};
+  const closeList=()=>{if(listType){out+='</'+listType+'>';listType=null;}};
+  while(i<lines.length){
+    const line=lines[i];
+    const trimmed=line.trim();
+    // 표: 헤더행 + 구분행
+    if(trimmed.includes('|')&&i+1<lines.length&&isSepRow(lines[i+1])){
+      flushPara();closeList();
+      const head=splitRow(line);
+      i+=2;
+      let rows='';
+      while(i<lines.length&&lines[i].trim().includes('|')&&lines[i].trim()!==''){
+        const cells=splitRow(lines[i]);
+        rows+='<tr>'+head.map((_,ci)=>'<td>'+mdInline(cells[ci]||'')+'</td>').join('')+'</tr>';
+        i++;
+      }
+      out+='<div class="table-wrap"><table><thead><tr>'+head.map(c=>'<th>'+mdInline(c)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+      continue;
+    }
+    const hm=trimmed.match(/^(#{1,6})\s+(.*)$/);
+    if(hm){
+      flushPara();closeList();
+      const lvl=Math.min(6,hm[1].length+2);
+      out+='<h'+lvl+'>'+mdInline(hm[2])+'</h'+lvl+'>';
+      i++;continue;
+    }
+    const um=trimmed.match(/^[-*•]\s+(.*)$/);
+    const om=trimmed.match(/^\d+[.)]\s+(.*)$/);
+    if(um||om){
+      flushPara();
+      const type=um?'ul':'ol';
+      if(listType!==type){closeList();out+='<'+type+'>';listType=type;}
+      out+='<li>'+mdInline((um||om)[1])+'</li>';
+      i++;continue;
+    }
+    if(trimmed===''){flushPara();closeList();i++;continue;}
+    if(/^---+$/.test(trimmed)){flushPara();closeList();i++;continue;}
+    closeList();
+    para.push(trimmed);
+    i++;
+  }
+  flushPara();closeList();
+  return out;
+}
+async function copyText(text,btn){
+  const orig=btn.textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e2){}
+    ta.remove();
+  }
+  btn.textContent='복사됨';btn.classList.add('done');
+  setTimeout(()=>{btn.textContent=orig;btn.classList.remove('done');},1600);
+}
+
 const PROVIDERS=[
   ['claude','Claude'],
   ['chatgpt','ChatGPT'],
@@ -385,6 +487,17 @@ function answersHtml(s,idx){
   return `<div class="ai-row" role="group" aria-label="AI별 답">${btns}</div><div class="answer-slot" id="answer-slot-${idx}"></div>`;
 }
 $('list').addEventListener('click',e=>{
+  const cp=e.target.closest('[data-copy-answer],[data-copy-field]');
+  if(cp){
+    if(cp.dataset.copyAnswer){
+      const [ci,ck]=cp.dataset.copyAnswer.split(':');
+      copyText(((sessionsData[+ci]||{}).answers||{})[ck]||'',cp);
+    }else{
+      const [ci,field]=cp.dataset.copyField.split(':');
+      copyText((sessionsData[+ci]||{})[field]||'',cp);
+    }
+    return;
+  }
   const btn=e.target.closest('.ai-btn');
   if(!btn||btn.disabled)return;
   const idx=btn.dataset.card,k=btn.dataset.ai;
@@ -395,7 +508,7 @@ $('list').addEventListener('click',e=>{
   btn.setAttribute('aria-pressed','true');
   const name=PROVIDERS.find(([key])=>key===k)[1];
   const text=(sessionsData[idx]&&sessionsData[idx].answers||{})[k]||'';
-  slot.innerHTML=`<div class="answer-panel"><div class="answer-head"><span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>${name}</div><div class="answer-body">${esc(text)}</div></div>`;
+  slot.innerHTML=`<div class="answer-panel"><div class="answer-head"><span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>${name}<button type="button" class="copy-btn" data-copy-answer="${idx}:${k}">복사</button></div><div class="answer-body md">${renderMd(text)}</div></div>`;
 });
 let pending=null;
 try{pending=JSON.parse(localStorage.getItem('hub-pending')||'null');}catch(e){}
@@ -433,9 +546,9 @@ function recordHtml(s,idx){
       <span class="record-meta">${esc(s.updatedAt||"")} · 답 ${s.answerCount||0}/5</span>
     </div>
     <h3>${esc(s.title)}</h3>
-    <p>${esc(s.synthesis||(s.status==="done"?"":"답이 도착하는 대로 아래 로고가 켜져요. 눌러서 바로 볼 수 있고, 다 모이면 종합이 나타납니다."))}</p>
-    ${s.consensus?`<details><summary>합의</summary><p>${esc(s.consensus)}</p></details>`:""}
-    ${s.dissent?`<details><summary>갈림</summary><p>${esc(s.dissent)}</p></details>`:""}
+    ${s.synthesis?`<div class="synth-head"><button type="button" class="copy-btn" data-copy-field="${idx}:synthesis">종합 복사</button></div><div class="md">${renderMd(s.synthesis)}</div>`:`<p>${s.status==="done"?"":"답이 도착하는 대로 아래 로고가 켜져요. 눌러서 바로 볼 수 있고, 다 모이면 종합이 나타납니다."}</p>`}
+    ${s.consensus?`<details><summary>합의</summary><button type="button" class="copy-btn" data-copy-field="${idx}:consensus">복사</button><div class="md" style="margin-top:8px">${renderMd(s.consensus)}</div></details>`:""}
+    ${s.dissent?`<details><summary>갈림</summary><button type="button" class="copy-btn" data-copy-field="${idx}:dissent">복사</button><div class="md" style="margin-top:8px">${renderMd(s.dissent)}</div></details>`:""}
     ${answersHtml(s,idx)}
   </article>`;
 }
