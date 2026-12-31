@@ -2,6 +2,20 @@
  "updatedAt": "2026-12-31",
  "sessions": [
   {
+   "id": 10,
+   "title": "비서앱 같은 조사·순위·협업방안",
+   "type": "자료조사형",
+   "followOf": 9,
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "question": "비서앱에 관해 같은 조사가 필요해. 순위 이유 등도 같이. 그리고 너희 AI 에이전트와 협업방안까지.",
+   "answers": {}
+  },
+  {
    "id": 9,
    "title": "AI 에이전트 앱 2026 동향·무료 한도 조사",
    "type": "자료조사형",
