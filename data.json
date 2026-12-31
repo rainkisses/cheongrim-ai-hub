@@ -2,6 +2,17 @@
  "updatedAt": "2026-12-31",
  "sessions": [
   {
+   "id": 8,
+   "title": "ai에이전트 앱 자료조사·순위·협업 방안",
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "answers": {}
+  },
+  {
    "id": 7,
    "title": "허브 속도 테스트 2026-12-31",
    "status": "done",
