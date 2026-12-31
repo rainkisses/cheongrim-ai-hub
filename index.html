@@ -254,7 +254,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v19</p>
+  <p class="version">허브 v20</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -372,6 +372,7 @@ function renderTypes(){
 $('typeRow').addEventListener('click',e=>{
   const b=e.target.closest('.type-chip');if(!b)return;
   selectedType=b.dataset.type;renderTypes();
+});
 function renderFollowBanner(){
   const b=$('followBanner');
   if(!followUp){b.classList.add('hidden');b.innerHTML='';return;}
@@ -379,7 +380,6 @@ function renderFollowBanner(){
   b.innerHTML='<div class="row"><div class="grow"><strong>기록 '+esc(followUp.id)+'번 이어서 질문</strong><br>'+esc(followUp.summary)+'</div><button type="button" class="context-cancel" id="followCancel">연결 취소</button></div>';
   $('followCancel').addEventListener('click',()=>{followUp=null;renderFollowBanner();});
 }
-});
 renderTypes();
 
 /* 질문 보내기 */
