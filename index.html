@@ -83,6 +83,21 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
 .answer-head .ai-badge svg{width:19px;height:19px}
 .answer-head .ai-badge.perplexity svg{width:15px;height:19px}
 .answer-body{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:14.5px;line-height:1.7;color:#2c3e55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;padding-right:4px}
+.pending{border-color:#f0d9a8;background:linear-gradient(180deg,#fffdf6,#fff)}
+.pending .q{color:var(--muted);font-size:14px;margin-top:2px}
+.pending .wait{margin-top:12px;font-size:14.5px;color:#2c3e55}
+.pending .elapsed{font-weight:800;color:var(--amber)}
+.pending-logos{display:flex;gap:10px;margin-top:14px}
+.pending-logos .ai-badge{width:44px;height:44px;opacity:.28;animation:hubPulse 2.5s ease-in-out infinite}
+.pending-logos .ai-badge svg{width:30px;height:30px}
+.pending-logos .ai-badge.perplexity svg{width:23px;height:30px}
+.pending-logos .ai-badge:nth-child(2){animation-delay:.5s}
+.pending-logos .ai-badge:nth-child(3){animation-delay:1s}
+.pending-logos .ai-badge:nth-child(4){animation-delay:1.5s}
+.pending-logos .ai-badge:nth-child(5){animation-delay:2s}
+@keyframes hubPulse{0%,100%{opacity:.28;transform:scale(1)}20%{opacity:1;transform:scale(1.08)}40%{opacity:.28;transform:scale(1)}}
+.pending-dismiss{margin-top:12px;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;padding:2px}
+.record.fresh{border-color:var(--blue);box-shadow:0 0 0 3px rgba(14,124,196,.18)}
 .empty{text-align:center;color:var(--muted);padding:44px 18px;font-size:15px}
 .guide ol{margin:6px 0 0;padding-left:22px}
 .guide li{margin:9px 0;font-size:15px}
@@ -166,7 +181,7 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
       </div>
       <button class="primary" id="send" type="button">다섯 AI에게 보내기</button>
       <p class="status" id="msg" role="status"></p>
-      <p class="note">보내면 단디에게 접수되고, 수집이 끝나면 기록 탭에 답과 종합이 나타납니다. 보통 10분 안팎 걸립니다.</p>
+      <p class="note">보내면 바로 수집 화면으로 넘어가고, 답이 모이면 그 자리에 종합과 다섯 답이 나타납니다.</p>
     </div>
   </section>
 
@@ -180,13 +195,13 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
       <ol>
         <li>질문 탭에서 질문을 쓰고 「다섯 AI에게 보내기」를 누릅니다.</li>
         <li>단디가 Claude·ChatGPT·Gemini·Perplexity·Grok에 보내고 답을 수집합니다.</li>
-        <li>기록 탭에서 종합 결론과, 다섯 답이 어디서 같고 어디서 갈리는지 확인합니다.</li>
+        <li>보낸 직후 수집 화면이 뜨고, 답이 모이면 그 자리에서 종합 결론과 다섯 답을 확인합니다.</li>
       </ol>
       <div class="tip">앱으로 설치하면 홈 화면에서 바로 열 수 있습니다. 크롬에서 이 주소를 열고 메뉴(⋮)에서 「앱 설치」를 누르세요. 다른 앱 안에서 열었다면 크롬으로 다시 열어 주세요.</div>
     </div>
   </section>
 
-  <p class="version">허브 v13</p>
+  <p class="version">허브 v14</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -226,11 +241,12 @@ async function post(subject,message){
 }
 
 /* 탭 */
+function activateTab(panelId){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.panel===panelId)));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===panelId));
+}
 document.querySelectorAll('.tabs button').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
-    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.panel));
-  });
+  btn.addEventListener('click',()=>activateTab(btn.dataset.panel));
 });
 
 /* 질문 보내기 */
@@ -241,7 +257,14 @@ $('send').addEventListener('click',async()=>{
   try{
     await post("[靑林허브 질문] "+(t||p.slice(0,60)),"제목: "+t+"\n\n질문:\n"+p);
     m.className='status ok';m.textContent='접수됐어요. 단디가 다섯 AI 답을 수집 중입니다.';
+    pending={title:t||p.slice(0,60),prompt:p,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
+    try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
     $('prompt').value='';$('title').value='';
+    activateTab('panel-records');
+    lastSig='';
+    renderList();
+    window.scrollTo({top:0,behavior:'smooth'});
+    load();
   }catch(e){
     m.className='status err';m.textContent='접수에 실패했어요. 다시 눌러 주세요.';
   }finally{btn.disabled=false;}
@@ -314,33 +337,92 @@ $('list').addEventListener('click',e=>{
   const text=(sessionsData[idx]&&sessionsData[idx].answers||{})[k]||'';
   slot.innerHTML=`<div class="answer-panel"><div class="answer-head"><span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>${name}</div><div class="answer-body">${esc(text)}</div></div>`;
 });
+let pending=null;
+try{pending=JSON.parse(localStorage.getItem('hub-pending')||'null');}catch(e){}
+let lastSig='';
+let freshId=null;
+function clearPending(){
+  pending=null;
+  try{localStorage.removeItem('hub-pending');}catch(e){}
+}
+function elapsedText(){
+  if(!pending)return'';
+  const sec=Math.max(0,Math.floor((Date.now()-pending.sentAt)/1000));
+  const mm=Math.floor(sec/60),ss=String(sec%60).padStart(2,'0');
+  return mm>0?mm+'분 '+ss+'초':'0분 '+ss+'초';
+}
+function pendingHtml(){
+  const logos=PROVIDERS.map(([k,name])=>`<span class="ai-badge ${k}" title="${name}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>`).join('');
+  const longWait=Date.now()-pending.sentAt>15*60*1000;
+  return `<article class="card record pending" id="pendingCard">
+    <div class="record-head">
+      <span class="badge ing">수집 중</span>
+      <span class="record-meta">경과 <span class="elapsed" id="pendingElapsed">${elapsedText()}</span></span>
+    </div>
+    <h3>${esc(pending.title)}</h3>
+    <p class="q">${esc(pending.prompt.slice(0,140))}${pending.prompt.length>140?'…':''}</p>
+    <div class="pending-logos" aria-label="다섯 AI에 묻는 중">${logos}</div>
+    <p class="wait">단디가 다섯 AI에 묻는 중이에요. 답이 모이면 이 자리에 종합과 다섯 답이 바로 나타납니다.${longWait?'<br>평소보다 오래 걸리고 있어요. 로그인 상태에 따라 지연될 수 있습니다.':''}</p>
+    <button type="button" class="pending-dismiss" id="pendingDismiss">이 카드 숨기기</button>
+  </article>`;
+}
+function recordHtml(s,idx){
+  return `<article class="card record${freshId!==null&&String(s.id)===freshId?' fresh':''}">
+    <div class="record-head">
+      <span class="badge ${s.status==="done"?"done":"ing"}">${s.status==="done"?"수집 완료":"수집 중"}</span>
+      <span class="record-meta">${esc(s.updatedAt||"")} · 답 ${s.answerCount||0}/5</span>
+    </div>
+    <h3>${esc(s.title)}</h3>
+    <p>${esc(s.synthesis||"")}</p>
+    ${s.consensus?`<details><summary>합의</summary><p>${esc(s.consensus)}</p></details>`:""}
+    ${s.dissent?`<details><summary>갈림</summary><p>${esc(s.dissent)}</p></details>`:""}
+    ${answersHtml(s,idx)}
+  </article>`;
+}
+function renderList(){
+  let sessions=sessionsData.slice();
+  let matched=null;
+  if(pending){
+    matched=sessions.find(x=>!pending.baseline.includes(String(x.id)))
+      ||sessions.find(x=>x.title===pending.title&&x.status==='done'&&!pending.baseline.includes(String(x.id)));
+    if(matched){
+      freshId=String(matched.id);
+      sessions=[matched,...sessions.filter(x=>x!==matched)];
+      sessionsData=sessions;
+      clearPending();
+    }
+  }
+  const sig=JSON.stringify(sessions.map(x=>[x.id,x.status,x.answerCount,x.updatedAt,(x.synthesis||'').length]))+'|'+(pending?pending.sentAt:'')+'|'+(freshId||'');
+  if(sig===lastSig)return;
+  lastSig=sig;
+  const cards=sessions.map((x,idx)=>recordHtml(x,idx)).join('');
+  const head=pending?pendingHtml():'';
+  if(!sessions.length&&!pending){
+    $('list').innerHTML='<div class="card empty">아직 기록이 없습니다.<br>질문 탭에서 첫 질문을 보내 보세요.</div>';
+    return;
+  }
+  $('list').innerHTML=head+cards;
+  const dismiss=$('pendingDismiss');
+  if(dismiss)dismiss.addEventListener('click',()=>{clearPending();lastSig='';renderList();});
+  if(matched){
+    const el=document.querySelector('.record.fresh');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
 async function load(){
   try{
     const r=await fetch("./data.json?t="+Date.now());
     const d=await r.json();
-    const sessions=d.sessions||[];
-    sessionsData=sessions;
-    if(!sessions.length){
-      $('list').innerHTML='<div class="card empty">아직 기록이 없습니다.<br>질문 탭에서 첫 질문을 보내 보세요.</div>';
-      return;
-    }
-    $('list').innerHTML=sessions.map((s,idx)=>`
-      <article class="card record">
-        <div class="record-head">
-          <span class="badge ${s.status==="done"?"done":"ing"}">${s.status==="done"?"수집 완료":"수집 중"}</span>
-          <span class="record-meta">${esc(s.updatedAt||"")} · 답 ${s.answerCount||0}/5</span>
-        </div>
-        <h3>${esc(s.title)}</h3>
-        <p>${esc(s.synthesis||"")}</p>
-        ${s.consensus?`<details><summary>합의</summary><p>${esc(s.consensus)}</p></details>`:""}
-        ${s.dissent?`<details><summary>갈림</summary><p>${esc(s.dissent)}</p></details>`:""}
-        ${answersHtml(s,idx)}
-      </article>`).join("");
+    sessionsData=d.sessions||[];
+    renderList();
   }catch(e){
-    $('list').innerHTML='<div class="card empty">기록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
+    if(!sessionsData.length&&!pending){
+      $('list').innerHTML='<div class="card empty">기록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
+    }
   }
 }
-load();setInterval(load,60000);
+load();setInterval(load,20000);
+setInterval(()=>{const el=$('pendingElapsed');if(el)el.textContent=elapsedText();},1000);
 
 /* 앱 설치 */
 let deferred=null;
