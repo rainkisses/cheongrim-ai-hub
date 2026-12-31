@@ -2,6 +2,47 @@
  "updatedAt": "2026-12-31",
  "sessions": [
   {
+   "id": 13,
+   "title": "순차 루프 실측 테스트 2",
+   "type": "자료조사형",
+   "stage": 1,
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "question": "2026년 AI 에이전트 무료 한도 중 가장 넉넉한 곳은 어디인지 출처와 함께 조사해줘",
+   "answers": {}
+  },
+  {
+   "id": 12,
+   "title": "속도 실측 테스트",
+   "type": "빠른확인형",
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "question": "오늘 날짜와 요일을 한 줄로 답해줘. (속도 실측 테스트)",
+   "answers": {}
+  },
+  {
+   "id": 11,
+   "title": "순차 루프 실측 테스트",
+   "type": "자료조사형",
+   "stage": 1,
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "question": "2026년 AI 에이전트 무료 한도 중 가장 넉넉한 곳은 어디인지 출처와 함께 조사해줘",
+   "answers": {}
+  },
+  {
    "id": 10,
    "title": "비서앱 같은 조사·순위·협업방안",
    "type": "자료조사형",
