@@ -48,6 +48,18 @@ textarea{min-height:128px;resize:vertical}
 .type-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .type-desc{margin:9px 2px 0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .badge.type{background:#e8f1fa;color:var(--navy2)}
+.badge.follow{background:#f3e8fd;color:#5b21b6}
+.question-box{background:#f4f7fb;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.question-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.question-head .q-label{font-size:12.5px;font-weight:800;color:var(--muted)}
+.question-text{font-size:14.5px;line-height:1.65;color:#2c3e55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;max-height:180px;overflow-y:auto;user-select:text;-webkit-user-select:text}
+.record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.follow-btn{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:800}
+.follow-btn:active{transform:translateY(1px)}
+.context-banner{background:#f3e8fd;border:1px solid #ddd0f7;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:#3b1d6e;line-height:1.55}
+.context-banner .row{display:flex;align-items:center;gap:8px}
+.context-banner .grow{flex:1;min-width:0}
+.context-cancel{flex:none;background:#fff;border:1px solid #c9b3ef;color:#5b21b6;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
 .primary{width:100%;background:var(--blue);color:#fff;border:0;border-radius:13px;padding:15px 0;font-size:16.5px;font-weight:800;box-shadow:0 4px 14px rgba(14,124,196,.3)}
 .primary:active{transform:translateY(1px)}
 .primary:disabled{opacity:.55;box-shadow:none}
@@ -205,6 +217,7 @@ details .copy-btn{float:right;margin-top:8px}
     <div class="card">
       <h2>새 질문</h2>
       <p class="desc">유형을 고르면 각 AI가 맡을 역할이 자동으로 붙고, 단디가 답을 모아 종합합니다.</p>
+      <div class="context-banner hidden" id="followBanner"></div>
       <div class="field">
         <label for="title">제목 <span style="font-weight:400">(선택)</span></label>
         <input id="title" type="text" placeholder="기록에 남을 제목">
@@ -235,12 +248,13 @@ details .copy-btn{float:right;margin-top:8px}
         <li>질문 탭에서 유형을 고르고 질문을 쓴 뒤 「다섯 AI에게 보내기」를 누릅니다. 유형에 따라 각 AI가 맡을 역할이 자동으로 붙습니다.</li>
         <li>단디가 Claude·ChatGPT·Gemini·Perplexity·Grok에 보내고 답을 수집합니다.</li>
         <li>보낸 직후 수집 화면이 뜨고, 답이 모이면 그 자리에서 종합 결론과 다섯 답을 확인합니다.</li>
+        <li>기록 카드에서 질문 원문을 확인·복사할 수 있고, 「이어서 질문」을 누르면 이전 질문과 종합을 맥락으로 이어서 물을 수 있습니다.</li>
       </ol>
       <div class="tip">앱으로 설치하면 홈 화면에서 바로 열 수 있습니다. 크롬에서 이 주소를 열고 메뉴(⋮)에서 「앱 설치」를 누르세요. 다른 앱 안에서 열었다면 크롬으로 다시 열어 주세요.</div>
     </div>
   </section>
 
-  <p class="version">허브 v18</p>
+  <p class="version">허브 v19</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -350,6 +364,7 @@ const TYPES=[
   ['빠른확인형','Grok과 Gemini가 먼저 답하고, 나머지는 짧게 거듭니다.']
 ];
 let selectedType='전부비교형';
+let followUp=null;
 function renderTypes(){
   $('typeRow').innerHTML=TYPES.map(([name])=>`<button type="button" class="type-chip" data-type="${name}" aria-pressed="${name===selectedType}">${name}</button>`).join('');
   $('typeDesc').textContent=(TYPES.find(([n])=>n===selectedType)||[])[1]||'';
@@ -357,6 +372,13 @@ function renderTypes(){
 $('typeRow').addEventListener('click',e=>{
   const b=e.target.closest('.type-chip');if(!b)return;
   selectedType=b.dataset.type;renderTypes();
+function renderFollowBanner(){
+  const b=$('followBanner');
+  if(!followUp){b.classList.add('hidden');b.innerHTML='';return;}
+  b.classList.remove('hidden');
+  b.innerHTML='<div class="row"><div class="grow"><strong>기록 '+esc(followUp.id)+'번 이어서 질문</strong><br>'+esc(followUp.summary)+'</div><button type="button" class="context-cancel" id="followCancel">연결 취소</button></div>';
+  $('followCancel').addEventListener('click',()=>{followUp=null;renderFollowBanner();});
+}
 });
 renderTypes();
 
@@ -366,9 +388,11 @@ $('send').addEventListener('click',async()=>{
   if(!p){m.className='status err';m.textContent='질문을 써 주세요.';$('prompt').focus();return;}
   btn.disabled=true;m.className='status';m.textContent='접수 중입니다…';
   try{
-    await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+"\n\n질문:\n"+p);
+    const followText=followUp?("\n이어지는 기록: "+followUp.id+"번\n이전 질문: "+followUp.question+"\n이전 종합 요약: "+followUp.synthesis):"";
+    await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
     m.className='status ok';m.textContent='접수됐어요. 단디가 다섯 AI 답을 수집 중입니다.';
-    pending={title:t||p.slice(0,60),prompt:p,type:selectedType,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
+    pending={title:t||p.slice(0,60),prompt:p,type:selectedType,followOf:followUp?followUp.id:null,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
+    followUp=null;renderFollowBanner();
     try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
     $('prompt').value='';$('title').value='';
     activateTab('panel-records');
@@ -518,6 +542,19 @@ function answersHtml(s,idx){
   return `<div class="ai-row" role="group" aria-label="AI별 답">${btns}</div><div class="answer-slot" id="answer-slot-${idx}"></div>`;
 }
 $('list').addEventListener('click',e=>{
+  const fb=e.target.closest('[data-follow]');
+  if(fb){
+    const s=sessionsData[+fb.dataset.follow]||{};
+    followUp={id:s.id,question:s.question||s.title||'',synthesis:(s.synthesis||'').slice(0,600),summary:(s.question||s.title||'').replace(/\s+/g,' ').slice(0,80)};
+    if(s.type&&TYPES.some(([n])=>n===s.type)){selectedType=s.type;renderTypes();}
+    renderFollowBanner();
+    activateTab('panel-ask');
+    window.scrollTo({top:0,behavior:'smooth'});
+    setTimeout(()=>$('prompt').focus(),80);
+    return;
+  }
+  const pq=e.target.closest('[data-copy-pending]');
+  if(pq){copyText(pending?pending.prompt:'',pq);return;}
   const cp=e.target.closest('[data-copy-answer],[data-copy-field]');
   if(cp){
     if(cp.dataset.copyAnswer){
@@ -565,7 +602,7 @@ function pendingHtml(){
       <span class="record-meta">경과 <span class="elapsed" id="pendingElapsed">${elapsedText()}</span></span>
     </div>
     <h3>${esc(pending.title)}</h3>
-    <p class="q">${esc(pending.prompt.slice(0,140))}${pending.prompt.length>140?'…':''}</p>
+    <div class="question-box"><div class="question-head"><span class="q-label">질문</span><button type="button" class="copy-btn" data-copy-pending="1">질문 복사</button></div><div class="question-text">${esc(pending.prompt)}</div></div>
     <div class="pending-logos" aria-label="다섯 AI에 묻는 중">${logos}</div>
     <p class="wait">단디가 다섯 AI에 묻는 중이에요. 답이 도착한 AI부터 로고가 켜지고, 눌러서 바로 볼 수 있어요. 다 모이면 종합이 나타납니다.${longWait?'<br>평소보다 오래 걸리고 있어요. 로그인 상태에 따라 지연될 수 있습니다.':''}</p>
     <button type="button" class="pending-dismiss" id="pendingDismiss">이 카드 숨기기</button>
@@ -576,13 +613,16 @@ function recordHtml(s,idx){
     <div class="record-head">
       <span class="badge ${s.status==="done"?"done":"ing"}">${s.status==="done"?"수집 완료":"수집 중"}</span>
       ${s.type?`<span class="badge type">${esc(s.type)}</span>`:''}
+      ${s.followOf?`<span class="badge follow">기록 ${esc(s.followOf)}번 이어서</span>`:''}
       <span class="record-meta">${esc(s.updatedAt||"")} · 답 ${s.answerCount||0}/5</span>
     </div>
     <h3>${esc(s.title)}</h3>
+    ${s.question?`<div class="question-box"><div class="question-head"><span class="q-label">질문</span><button type="button" class="copy-btn" data-copy-field="${idx}:question">질문 복사</button></div><div class="question-text">${esc(s.question)}</div></div>`:''}
     ${s.synthesis?`<div class="synth-head"><button type="button" class="copy-btn" data-copy-field="${idx}:synthesis">종합 복사</button></div><div class="md">${renderMd(s.synthesis)}</div>`:`<p>${s.status==="done"?"":"답이 도착하는 대로 아래 로고가 켜져요. 눌러서 바로 볼 수 있고, 다 모이면 종합이 나타납니다."}</p>`}
     ${s.consensus?`<details><summary>합의</summary><button type="button" class="copy-btn" data-copy-field="${idx}:consensus">복사</button><div class="md" style="margin-top:8px">${renderMd(s.consensus)}</div></details>`:""}
     ${s.dissent?`<details><summary>갈림</summary><button type="button" class="copy-btn" data-copy-field="${idx}:dissent">복사</button><div class="md" style="margin-top:8px">${renderMd(s.dissent)}</div></details>`:""}
     ${answersHtml(s,idx)}
+    <div class="record-actions"><button type="button" class="follow-btn" data-follow="${idx}">이어서 질문</button></div>
   </article>`;
 }
 function renderList(){
