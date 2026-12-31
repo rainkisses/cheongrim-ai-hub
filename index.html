@@ -238,8 +238,9 @@ details .copy-btn{float:right;margin-top:8px}
       </div>
       <button class="primary" id="send" type="button">다섯 AI에게 보내기</button>
       <p class="status" id="msg" role="status"></p>
-      <p class="note">보내면 바로 수집 화면으로 넘어가고, 답이 모이면 그 자리에 종합과 다섯 답이 나타납니다.</p>
+      <p class="note">보내면 이 화면에 머물며 단계 진행과 경과 시간이 보이고, 답이 도착하는 대로 바로 나타납니다. 기록 탭은 지난 질답 보관용입니다.</p>
     </div>
+    <div id="live"></div>
   </section>
 
   <section class="panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records">
@@ -252,14 +253,14 @@ details .copy-btn{float:right;margin-top:8px}
       <ol>
         <li>질문 탭에서 유형을 고르고 질문을 쓴 뒤 「다섯 AI에게 보내기」를 누릅니다. 유형에 따라 각 AI가 맡을 역할이 자동으로 붙습니다.</li>
         <li>단디가 Claude·ChatGPT·Gemini·Perplexity·Grok에 보내고 답을 수집합니다.</li>
-        <li>보낸 직후 수집 화면이 뜨고, 답이 모이면 그 자리에서 종합 결론과 다섯 답을 확인합니다.</li>
+        <li>보내도 질문 화면에 머뭅니다. 단계 진행·경과 시간을 보며 답이 도착하는 대로 확인하고, 종합이 끝나면 총 소요가 표시됩니다. 새 질문은 「새 질문 시작」으로 초기화합니다.</li>
         <li>기록 카드에서 질문 원문을 확인·복사할 수 있고, 「이어서 질문」을 누르면 이전 질문과 종합을 맥락으로 이어서 물을 수 있습니다.</li>
       </ol>
       <div class="tip">앱으로 설치하면 홈 화면에서 바로 열 수 있습니다. 크롬에서 이 주소를 열고 메뉴(⋮)에서 「앱 설치」를 누르세요. 다른 앱 안에서 열었다면 크롬으로 다시 열어 주세요.</div>
     </div>
   </section>
 
-  <p class="version">허브 v21</p>
+  <p class="version">허브 v22</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
@@ -416,10 +417,9 @@ $('send').addEventListener('click',async()=>{
     followUp=null;renderFollowBanner();
     try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
     $('prompt').value='';$('title').value='';
-    activateTab('panel-records');
-    lastSig='';
-    renderList();
-    window.scrollTo({top:0,behavior:'smooth'});
+    lastSig='';lastLiveSig='';
+    renderList();renderLive();
+    $('live').scrollIntoView({behavior:'smooth',block:'start'});
     load();
   }catch(e){
     m.className='status err';m.textContent='접수에 실패했어요. 다시 눌러 주세요.';
@@ -562,7 +562,7 @@ function answersHtml(s,idx){
     </button>`).join("");
   return `<div class="ai-row" role="group" aria-label="AI별 답">${btns}</div><div class="answer-slot" id="answer-slot-${idx}"></div>`;
 }
-$('list').addEventListener('click',e=>{
+function handleCardClick(e){
   const fb=e.target.closest('[data-follow]');
   if(fb){
     const s=sessionsData[+fb.dataset.follow]||{};
@@ -598,7 +598,8 @@ $('list').addEventListener('click',e=>{
   const name=PROVIDERS.find(([key])=>key===k)[1];
   const text=(sessionsData[idx]&&sessionsData[idx].answers||{})[k]||'';
   slot.innerHTML=`<div class="answer-panel"><div class="answer-head"><span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>${name}<button type="button" class="copy-btn" data-copy-answer="${idx}:${k}">복사</button></div><div class="answer-body md">${renderMd(text)}</div></div>`;
-});
+}
+$('list').addEventListener('click',handleCardClick);
 let pending=null;
 try{pending=JSON.parse(localStorage.getItem('hub-pending')||'null');}catch(e){}
 let lastSig='';
@@ -657,14 +658,13 @@ function renderList(){
       freshId=String(matched.id);
       sessions=[matched,...sessions.filter(x=>x!==matched)];
       sessionsData=sessions;
-      clearPending();
     }
   }
   const sig=JSON.stringify(sessions.map(x=>[x.id,x.status,x.answerCount,x.updatedAt,x.type||'',x.stage||0,(x.synthesis||'').length]))+'|'+(pending?pending.sentAt:'')+'|'+(freshId||'');
   if(sig===lastSig)return;
   lastSig=sig;
   const cards=sessions.map((x,idx)=>recordHtml(x,idx)).join('');
-  const head=pending?pendingHtml():'';
+  const head='';
   if(!sessions.length&&!pending){
     $('list').innerHTML='<div class="card empty">아직 기록이 없습니다.<br>질문 탭에서 첫 질문을 보내 보세요.</div>';
     return;
@@ -677,12 +677,54 @@ function renderList(){
     if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
+
+let lastLiveSig='';
+function liveSession(){
+  if(!pending)return null;
+  return sessionsData.find(x=>!pending.baseline.includes(String(x.id)))||null;
+}
+function fmtClock(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');}
+function fmtDur(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+'분 '+String(s%60).padStart(2,'0')+'초';}
+function renderLive(){
+  const box=$('live');if(!box)return;
+  if(!pending){if(lastLiveSig!==''){box.innerHTML='';lastLiveSig='';}return;}
+  const s=liveSession();
+  const idx=s?sessionsData.indexOf(s):-1;
+  const done=s&&s.status==='done';
+  if(s&&!pending.arrivals)pending.arrivals={};
+  if(s){for(const k of Object.keys(s.answers||{})){if(!pending.arrivals[k])pending.arrivals[k]=Date.now();}}
+  if(done&&!pending.doneAt)pending.doneAt=Date.now();
+  try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
+  const sig=JSON.stringify([s?s.id:0,s?s.status:'',s?s.stage||0:0,s?Object.keys(s.answers||{}):[],s?(s.synthesis||'').length:0,pending.doneAt||0]);
+  if(sig===lastLiveSig)return;
+  lastLiveSig=sig;
+  const arrivals=pending.arrivals?Object.entries(pending.arrivals).map(([k,t])=>{const nm=(PROVIDERS.find(([key])=>key===k)||[])[1]||k;return nm+' '+fmtClock(t);}).join(' · '):'';
+  box.innerHTML=`<article class="card record${done?' fresh':''}" id="liveCard">
+    <div class="record-head">
+      <span class="badge ${done?'done':'ing'}">${done?'종합 완료':'수집 중'}</span>
+      ${pending.type?`<span class="badge type">${esc(pending.type)}</span>`:''}
+      <span class="record-meta">${done?'총 소요 '+fmtDur(pending.doneAt-pending.sentAt):'경과 <span class="elapsed" id="liveElapsed">'+fmtDur(Date.now()-pending.sentAt)+'</span>'}</span>
+    </div>
+    <h3>${esc(pending.title)}</h3>
+    <div class="question-box"><div class="question-head"><span class="q-label">질문</span><button type="button" class="copy-btn" data-copy-pending="1">질문 복사</button></div><div class="question-text">${esc(pending.prompt)}</div></div>
+    ${s?stageHtml(s):stageHtml({type:pending.type,stage:1,status:'collecting'})}
+    ${arrivals?`<p class="wait">답 도착: ${esc(arrivals)}</p>`:''}
+    ${s&&s.synthesis?`<div class="md">${renderMd(s.synthesis)}</div>`:''}
+    ${s&&s.consensus?`<details><summary>합의</summary><div class="md" style="margin-top:8px">${renderMd(s.consensus)}</div></details>`:''}
+    ${s&&s.dissent?`<details><summary>갈림</summary><div class="md" style="margin-top:8px">${renderMd(s.dissent)}</div></details>`:''}
+    ${s?answersHtml(s,idx):'<p class="wait">단디가 수집 중이에요. 단계가 진행되는 대로 답이 여기에 나타납니다.</p>'}
+    <div class="record-actions"><button type="button" class="follow-btn" id="newQuestion">새 질문 시작</button></div>
+  </article>`;
+  const nq=$('newQuestion');
+  if(nq)nq.addEventListener('click',()=>{clearPending();lastLiveSig='';renderLive();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('prompt').focus(),80);});
+}
+$('live').addEventListener('click',handleCardClick);
 async function load(){
   try{
     const r=await fetch("./data.json?t="+Date.now());
     const d=await r.json();
     sessionsData=d.sessions||[];
-    renderList();
+    renderList();renderLive();
   }catch(e){
     if(!sessionsData.length&&!pending){
       $('list').innerHTML='<div class="card empty">기록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</div>';
@@ -690,7 +732,7 @@ async function load(){
   }
 }
 load();setInterval(load,10000);
-setInterval(()=>{const el=$('pendingElapsed');if(el)el.textContent=elapsedText();},1000);
+setInterval(()=>{const el=$('pendingElapsed');if(el)el.textContent=elapsedText();const le=$('liveElapsed');if(le&&pending&&!pending.doneAt)le.textContent=fmtDur(Date.now()-pending.sentAt);},1000);renderLive();
 
 /* 앱 설치 */
 let deferred=null;
