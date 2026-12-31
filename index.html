@@ -116,6 +116,14 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
 .sheet textarea{min-height:110px}
 .close{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#eef3f8;color:var(--ink);font-size:17px;font-weight:800;line-height:1}
 .hidden{display:none!important}
+#errorFab{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:13px 17px;font-size:14px;font-weight:800;box-shadow:0 8px 24px rgba(179,38,30,.4)}
+#errorPanel{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:61;max-width:560px;background:#fff;border:1.5px solid #f0b8b3;border-radius:16px;padding:16px;box-shadow:0 14px 44px rgba(10,24,42,.32)}
+#errorPanel h2{margin:0 0 8px;font-size:16px;color:#b3261e}
+#errorList{max-height:240px;overflow-y:auto;font-size:13px;line-height:1.6;color:#2c3e55;white-space:pre-wrap;word-break:break-all;background:#fdf3f2;border:1px solid #f6d7d4;border-radius:10px;padding:10px 12px}
+#errorPanel .row{display:flex;gap:8px;margin-top:12px}
+#errorPanel .row button{flex:1;border:0;border-radius:11px;padding:12px 0;font-weight:800;font-size:14.5px}
+#errorCopy{background:#b3261e;color:#fff}
+#errorClose{background:#eef3f8;color:var(--ink)}
 @media (min-width:640px){header{padding:30px 24px 22px}header h1{font-size:27px}.card{padding:24px 24px}}
 </style>
 </head>
@@ -201,10 +209,20 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
     </div>
   </section>
 
-  <p class="version">허브 v15</p>
+  <p class="version">허브 v16</p>
 </main>
 
 <button id="reportFab" type="button">오류·개선 제보</button>
+<button id="errorFab" type="button" class="hidden">오류 0건 · 내용 보기/복사</button>
+<section id="errorPanel" class="hidden" aria-label="오류 내용">
+  <h2>프로그램 오류</h2>
+  <div id="errorList"></div>
+  <div class="row">
+    <button id="errorCopy" type="button">복사</button>
+    <button id="errorClose" type="button">닫기</button>
+  </div>
+  <p class="status" id="errorMsg" role="status"></p>
+</section>
 
 <div class="backdrop" id="backdrop"></div>
 
@@ -232,6 +250,48 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
 </section>
 
 <script>
+/* 오류 보고 도구 */
+const hubErrors=[];
+function recordError(message,source,lineno,colno){
+  hubErrors.push({message:String(message||'알 수 없는 오류'),source:source||'',lineno:lineno||'',colno:colno||'',at:new Date().toLocaleString('ko-KR')});
+  const fab=document.getElementById('errorFab');
+  if(fab){fab.textContent='오류 '+hubErrors.length+'건 · 내용 보기/복사';fab.classList.remove('hidden');}
+  renderErrors();
+}
+function errorText(){
+  return hubErrors.map((e,i)=>(i+1)+'. ['+e.at+'] '+e.message+(e.source?'\n   '+e.source+(e.lineno?':'+e.lineno+(e.colno?':'+e.colno:''):''):'')).join('\n');
+}
+function renderErrors(){
+  const el=document.getElementById('errorList');
+  if(el)el.textContent=errorText();
+}
+window.addEventListener('error',e=>{recordError(e.message,e.filename,e.lineno,e.colno);});
+window.addEventListener('unhandledrejection',e=>{
+  const r=e.reason;
+  recordError('처리되지 않은 거부: '+((r&&r.message)||r||''),'','','');
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('errorFab').addEventListener('click',()=>{
+    renderErrors();
+    document.getElementById('errorPanel').classList.toggle('hidden');
+  });
+  document.getElementById('errorClose').addEventListener('click',()=>{
+    document.getElementById('errorPanel').classList.add('hidden');
+  });
+  document.getElementById('errorCopy').addEventListener('click',async()=>{
+    const m=document.getElementById('errorMsg');
+    try{
+      await navigator.clipboard.writeText(errorText());
+      m.className='status ok';m.textContent='복사됐어요.';
+    }catch(err){
+      const ta=document.createElement('textarea');
+      ta.value=errorText();document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');m.className='status ok';m.textContent='복사됐어요.';}
+      catch(e2){m.className='status err';m.textContent='복사에 실패했어요. 내용을 길게 눌러 복사해 주세요.';}
+      ta.remove();
+    }
+  });
+});
 const KEY="7b524016-a8b5-4f3c-8647-ce917a2230b6";
 const $=id=>document.getElementById(id);
 async function post(subject,message){
