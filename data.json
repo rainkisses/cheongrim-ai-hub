@@ -2,6 +2,21 @@
  "updatedAt": "2026-12-31",
  "sessions": [
   {
+   "id": 14,
+   "title": "피클 무료 기능 분석 (한국·무료만)",
+   "type": "자료조사형",
+   "followOf": 10,
+   "stage": 1,
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "question": "피클이 얼마나 좋은지 모르는군. 유료 다 빼고 실제로 한국에서 무료로 쓸 수 있는 기능을 대상으로 분석해.",
+   "answers": {}
+  },
+  {
    "id": 13,
    "title": "순차 루프 실측 테스트 2",
    "type": "자료조사형",
