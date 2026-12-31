@@ -2,6 +2,18 @@
  "updatedAt": "2026-12-31",
  "sessions": [
   {
+   "id": 9,
+   "title": "AI 에이전트 앱 2026 동향·무료 한도 조사",
+   "type": "자료조사형",
+   "status": "collecting",
+   "answerCount": 0,
+   "updatedAt": "2026-12-31",
+   "synthesis": "",
+   "consensus": "",
+   "dissent": "",
+   "answers": {}
+  },
+  {
    "id": 8,
    "title": "ai에이전트 앱 자료조사·순위·협업 방안",
    "status": "done",
