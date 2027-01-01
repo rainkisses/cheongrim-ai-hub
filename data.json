@@ -1,6 +1,19 @@
 {
- "updatedAt": "2026-12-31",
+ "updatedAt": "2027-01-01",
  "sessions": [
+  {
+   "id": "15",
+   "title": "똑띠 실사용 검증 1231",
+   "type": "빠른확인형",
+   "status": "collecting",
+   "answerCount": "0",
+   "updatedAt": "2027-01-01",
+   "question": "오늘(2026년 12월 31일) 요일과 내일(2027년 1월 1일) 요일, 그리고 1+1의 답을 한 줄로만 말해 주세요.",
+   "answers": {},
+   "synthesis": "",
+   "consensus": "",
+   "dissent": ""
+  },
   {
    "id": 14,
    "title": "피클 무료 기능 분석 (한국·무료만)",
