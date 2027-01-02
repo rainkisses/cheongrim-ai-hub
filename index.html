@@ -92,6 +92,14 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
 .ai-badge.gemini{background:#ffffff}
 .ai-badge.perplexity{background:#000000}
 .ai-badge.grok{background:#000000}
+.ai-badge.badge-text{font-weight:900;font-size:15px;color:#fff;letter-spacing:-.03em}
+.ai-badge.groq{background:#f55036}
+.ai-badge.openrouter{background:#4b5563}
+.answer-head .ai-badge.badge-text{font-size:12px}
+.free-block{border-top:1px dashed var(--line);margin-top:14px;padding-top:2px}
+.free-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;font-weight:800;color:var(--navy2)}
+.free-head small{font-weight:600;color:var(--muted);font-size:11.5px}
+.free-meta{font-weight:600;font-size:11.5px;color:var(--muted);margin-left:2px}
 .ai-badge.perplexity svg{width:21px;height:27px}
 .ai-name{font-size:11px;font-weight:700;color:var(--navy2);letter-spacing:-.02em;white-space:nowrap;line-height:1.2}
 .ai-btn[aria-pressed="true"] .ai-name{color:var(--blue)}
@@ -252,7 +260,7 @@ details .copy-btn{float:right;margin-top:8px}
       <h2>사용법</h2>
       <ol>
         <li>질문 탭에서 유형을 고르고 질문을 쓴 뒤 「네 AI에게 보내기」를 누릅니다. 유형에 따라 각 AI가 맡을 역할이 자동으로 붙습니다.</li>
-        <li>단디가 Claude·ChatGPT·Gemini·Perplexity에 보내고 답을 수집합니다.</li>
+        <li>무료 API(Gemini API·Groq·OpenRouter)가 3~5초 안에 먼저 답하고, 단디가 Claude·ChatGPT·Gemini·Perplexity 웹 답을 뒤에서 채워 넣습니다. 무료 API 답변은 먼저 도착한 순서대로 「무료 API 즉시 답변」에 나타납니다.</li>
         <li>보내도 질문 화면에 머뭅니다. 단계 진행·경과 시간을 보며 답이 도착하는 대로 확인하고, 종합이 끝나면 총 소요가 표시됩니다. 새 질문은 「새 질문 시작」으로 초기화합니다.</li>
         <li>기록 카드에서 질문 원문을 확인·복사할 수 있고, 「이어서 질문」을 누르면 이전 질문과 종합을 맥락으로 이어서 물을 수 있습니다.</li>
       </ol>
@@ -260,7 +268,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v26</p>
+  <p class="version">허브 v27</p>
 </main>
 
 <button id="errorFab" type="button" class="hidden">오류 0건 · 내용 보기/복사</button>
@@ -350,6 +358,23 @@ async function postQueue(payload){
   const r=await fetch(SUPABASE_URL+"/rest/v1/hub_queue",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Prefer":"return=minimal"},body:JSON.stringify(payload)});
   if(!r.ok)throw new Error("queue insert failed: "+r.status);
 }
+async function askQueue(payload){
+  const headers={"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY};
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/hub_queue_ask",{method:"POST",headers,body:JSON.stringify({p_title:payload.title||null,p_question:payload.question,p_type:payload.type||null,p_follow_of:(payload.follow_of==null||isNaN(Number(payload.follow_of)))?null:Number(payload.follow_of),p_prev_context:payload.prev_context==null?null:payload.prev_context})});
+  if(r.ok){
+    let j=null;
+    try{j=await r.json();}catch(e){}
+    if(j&&j.id!=null&&j.live_key)return {id:j.id,live_key:j.live_key};
+    return null;
+  }
+  if(r.status===404){ // 하이브리드 SQL을 아직 안 넣었을 때: 예전 직접 INSERT로 자동 폴백(예전 컬럼만)
+    await postQueue({title:payload.title||null,question:payload.question,type:payload.type||null,follow_of:(payload.follow_of==null||isNaN(Number(payload.follow_of)))?null:Number(payload.follow_of),status:'new'});
+    return null;
+  }
+  let msg="queue ask failed: "+r.status;
+  try{const j=await r.json();if(j&&j.message)msg=j.message;}catch(e){}
+  throw new Error(msg);
+}
 async function post(subject,message){
   const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_key:KEY,subject,message,from_name:"靑林 AI 통합 허브"})});
   const j=await r.json();
@@ -416,13 +441,21 @@ $('send').addEventListener('click',async()=>{
   btn.disabled=true;m.className='status';m.textContent='접수 중입니다…';
   try{
     const followText=followUp?("\n이어지는 기록: "+followUp.id+"번\n이전 질문: "+followUp.question+"\n이전 종합 요약: "+followUp.synthesis):"";
+    const prevContext=followUp?((followUp.question||"")+"\n"+(followUp.synthesis||"")).trim().slice(0,4500):null;
+    let queued=null;
     try{
-      await postQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null,status:'new'});
+      queued=await askQueue({title:t||p.slice(0,60),question:p,type:selectedType,follow_of:followUp?followUp.id:null,prev_context:prevContext,status:'new'});
     }catch(qe){
-      await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
+      try{
+        await post("[靑林허브 질문]["+selectedType+"] "+(t||p.slice(0,60)),"유형: "+selectedType+"\n제목: "+t+followText+"\n\n질문:\n"+p);
+      }catch(me){
+        m.className='status err';m.textContent='접수에 실패했어요. 다시 눌러 주세요.';
+        return;
+      }
     }
-    m.className='status ok';m.textContent='접수됐어요. 단디가 네 AI 답을 수집 중입니다.';
-    pending={title:t||p.slice(0,60),prompt:p,type:selectedType,followOf:followUp?followUp.id:null,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id))};
+    m.className='status ok';m.textContent='접수됐어요. 무료 API가 3~5초 안에 먼저 답하고, 단디가 네 AI 답을 뒤에서 채웁니다.';
+    liveState=null;liveSig='';
+    pending={title:t||p.slice(0,60),prompt:p,type:selectedType,followOf:followUp?followUp.id:null,sentAt:Date.now(),baseline:sessionsData.map(x=>String(x.id)),queueId:queued?queued.id:null,liveKey:queued?queued.live_key:null};
     followUp=null;renderFollowBanner();
     try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
     $('prompt').value='';$('title').value='';
@@ -430,6 +463,7 @@ $('send').addEventListener('click',async()=>{
     renderList();renderLive();
     $('live').scrollIntoView({behavior:'smooth',block:'start'});
     load();
+    fetchLive();
   }catch(e){
     m.className='status err';m.textContent='접수에 실패했어요. 다시 눌러 주세요.';
   }finally{btn.disabled=false;}
@@ -562,6 +596,15 @@ const PROVIDERS=[
   ['grok','Grok']
 ];
 const ACTIVE_PROVIDERS=PROVIDERS.slice(0,4);
+/* 0원 하이브리드(v27): 무료 API(Gemini API·Groq·OpenRouter) 즉시 답변 */
+const FREE_PROVIDERS=[['gemini','Gemini API'],['groq','Groq'],['openrouter','OpenRouter']];
+let liveState=null;
+let liveSig='';
+function freeBadgeHtml(k){
+  return k==='gemini'
+    ?`<span class="ai-badge gemini"><svg aria-hidden="true"><use href="#logo-gemini"/></svg></span>`
+    :`<span class="ai-badge ${k} badge-text" aria-hidden="true">${k==='groq'?'G':'O'}</span>`;
+}
 let sessionsData=[];
 function answersHtml(s,idx){
   const a=s.answers||{};
@@ -572,7 +615,45 @@ function answersHtml(s,idx){
     </button>`).join("");
   return `<div class="ai-row" role="group" aria-label="AI별 답">${btns}</div><div class="answer-slot" id="answer-slot-${idx}"></div>`;
 }
+function freeAnswersHtml(){
+  const a=(liveState&&liveState.api_answers)||{};
+  const hs=liveState?liveState.hybrid_status:'';
+  const arrived=Object.keys(a).length;
+  const stateTxt=hs==='running'?'무료 API가 답하는 중…':(hs==='partial'?(arrived+'곳 도착 · 나머지 기다리는 중'):hs==='done'?(arrived+'곳 도착'):hs==='failed'?'무료 API 응답 없음(단디 수집만 진행)':(arrived?arrived+'곳 도착':'무료 API에 묻는 중…'));
+  const btns=FREE_PROVIDERS.map(([k,name])=>`<button type="button" class="ai-btn free-ai-btn" data-ai="${k}" aria-pressed="false" ${a[k]?"":"disabled"} aria-label="${name} 무료 API 답 보기">${freeBadgeHtml(k)}<span class="ai-name">${name}</span></button>`).join('');
+  return `<div class="free-block"><div class="free-head">무료 API 즉시 답변 <small id="freeState">${esc(stateTxt)}</small></div><div class="ai-row" role="group" aria-label="무료 API 즉시 답변">${btns}</div><div class="answer-slot" id="free-slot"></div></div>`;
+}
+async function fetchLive(){
+  if(!pending||pending.queueId==null||!pending.liveKey)return;
+  if(pending.doneAt&&liveState&&(liveState.hybrid_status==='done'||liveState.hybrid_status==='failed'))return;
+  try{
+    const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/hub_queue_live",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},body:JSON.stringify({p_id:pending.queueId,p_key:pending.liveKey})});
+    if(!r.ok)return;
+    const j=await r.json();
+    if(!j||typeof j!=='object')return;
+    const sig=JSON.stringify([j.status,j.hybrid_status,j.api_answers||{}]);
+    if(sig!==liveSig){liveState=j;liveSig=sig;lastLiveSig='';renderLive();}
+  }catch(e){}
+}
+setInterval(fetchLive,2000);
 function handleCardClick(e){
+  const freeBtn=e.target.closest('.free-ai-btn');
+  if(freeBtn){
+    if(freeBtn.disabled)return;
+    const k=freeBtn.dataset.ai,slot=$('free-slot');
+    const wasOpen=freeBtn.getAttribute('aria-pressed')==='true';
+    freeBtn.closest('.ai-row').querySelectorAll('.ai-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(wasOpen){slot.innerHTML='';return;}
+    freeBtn.setAttribute('aria-pressed','true');
+    const text=((liveState&&liveState.api_answers)||{})[k]||'';
+    const meta=((liveState&&liveState.api_meta)||{})[k]||{};
+    const name=(FREE_PROVIDERS.find(([key])=>key===k)||[])[1]||k;
+    const metaTxt=[meta.model,(typeof meta.ms==='number'?((meta.ms/1000).toFixed(1)+'초'):'')].filter(Boolean).join(' · ');
+    if(slot)slot.innerHTML=`<div class="answer-panel"><div class="answer-head">${freeBadgeHtml(k)}${name}${metaTxt?`<span class="free-meta">${esc(metaTxt)}</span>`:''}<button type="button" class="copy-btn" data-copy-free="${k}">복사</button></div><div class="answer-body md">${renderMd(text)}</div></div>`;
+    return;
+  }
+  const freeCopy=e.target.closest('[data-copy-free]');
+  if(freeCopy){copyText(((liveState&&liveState.api_answers)||{})[freeCopy.dataset.copyFree]||'',freeCopy);return;}
   const fb=e.target.closest('[data-follow]');
   if(fb){
     const s=sessionsData[+fb.dataset.follow]||{};
@@ -616,6 +697,7 @@ let lastSig='';
 let freshId=null;
 function clearPending(){
   pending=null;
+  liveState=null;liveSig='';
   try{localStorage.removeItem('hub-pending');}catch(e){}
 }
 function elapsedText(){
@@ -705,7 +787,8 @@ function renderLive(){
   if(s){for(const k of Object.keys(s.answers||{})){if(!pending.arrivals[k])pending.arrivals[k]=Date.now();}}
   if(done&&!pending.doneAt)pending.doneAt=Date.now();
   try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
-  const sig=JSON.stringify([s?s.id:0,s?s.status:'',s?s.stage||0:0,s?Object.keys(s.answers||{}):[],s?(s.synthesis||'').length:0,pending.doneAt||0]);
+  const freeKeys=liveState?Object.keys(liveState.api_answers||{}).sort():[];
+  const sig=JSON.stringify([s?s.id:0,s?s.status:'',s?s.stage||0:0,s?Object.keys(s.answers||{}):[],s?(s.synthesis||'').length:0,pending.doneAt||0,liveState?liveState.hybrid_status:'',freeKeys,liveState&&liveState.api_answers?JSON.stringify(liveState.api_answers).length:0]);
   if(sig===lastLiveSig)return;
   lastLiveSig=sig;
   const arrivals=pending.arrivals?Object.entries(pending.arrivals).map(([k,t])=>{const nm=(PROVIDERS.find(([key])=>key===k)||[])[1]||k;return nm+' '+fmtClock(t);}).join(' · '):'';
@@ -719,10 +802,11 @@ function renderLive(){
     <div class="question-box"><div class="question-head"><span class="q-label">질문</span><button type="button" class="copy-btn" data-copy-pending="1">질문 복사</button></div><div class="question-text">${esc(pending.prompt)}</div></div>
     ${s?stageHtml(s):stageHtml({type:pending.type,stage:1,status:'collecting'})}
     ${arrivals?`<p class="wait">답 도착: ${esc(arrivals)}</p>`:''}
+    ${pending.liveKey?freeAnswersHtml():''}
     ${s&&s.synthesis?`<div class="md">${renderMd(s.synthesis)}</div>`:''}
     ${s&&s.consensus?`<details><summary>합의</summary><div class="md" style="margin-top:8px">${renderMd(s.consensus)}</div></details>`:''}
     ${s&&s.dissent?`<details><summary>갈림</summary><div class="md" style="margin-top:8px">${renderMd(s.dissent)}</div></details>`:''}
-    ${s?answersHtml(s,idx):'<p class="wait">단디가 수집 중이에요. 단계가 진행되는 대로 답이 여기에 나타납니다.</p>'}
+    ${s?answersHtml(s,idx):'<p class="wait">단디(웹 수집)가 ChatGPT·Claude·Perplexity·Gemini 웹 답을 모으는 중이에요. 위 무료 API 답변은 먼저 도착한 순서대로 나타납니다.</p>'}
     <div class="record-actions"><button type="button" class="follow-btn" id="newQuestion">새 질문 시작</button></div>
   </article>`;
   const nq=$('newQuestion');
