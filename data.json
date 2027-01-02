@@ -1,18 +1,23 @@
 {
-  "updatedAt": "2027-01-02 12:45:55",
+  "updatedAt": "2027-01-02 03:51:14",
   "sessions": [
     {
       "id": "18",
       "title": "[E2E] 3개 무료 API 동시 테스트",
-      "status": "collecting",
-      "answerCount": 0,
+      "status": "done",
+      "answerCount": 4,
       "updatedAt": "2027-01-02",
-      "synthesis": "",
-      "consensus": "",
-      "dissent": "",
+      "synthesis": "수집된 4개 AI(클로드·지피티·제미나이·퍼플렉시티) 모두 대한민국의 수도는 서울(서울특별시)이라고 한 문장으로 답해 일치했습니다. 큐에 먼저 도착한 무료 API 3종(Groq·Gemini·OpenRouter) 답도 모두 서울로 일치했습니다. 그록은 주인님 지시로 수집 대상에서 제외했고, 로그인으로 빠진 AI는 없습니다.",
+      "consensus": "- 클로드·지피티·제미나이·퍼플렉시티 모두 대한민국의 수도는 서울로 일치\n- 무료 API 3종(Groq·Gemini·OpenRouter)도 모두 서울로 일치",
+      "dissent": "- 갈림 없음. 그록은 수집 제외(주인님 지시), 로그인으로 빠진 AI 없음",
       "question": "대한민국의 수도는 어디인가요? 한 문장으로만 답해 주세요.",
       "type": "general",
-      "answers": {}
+      "answers": {
+        "claude": "서울입니다.",
+        "chatgpt": "대한민국의 수도는 서울입니다.",
+        "gemini": "대한민국의 수도는 서울입니다.",
+        "perplexity": "대한민국의 수도는 서울특별시입니다."
+      }
     },
     {
       "id": 17,
