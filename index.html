@@ -91,11 +91,12 @@ details p{margin-top:8px;font-size:14.5px;color:#2c3e55}
 .ai-badge.chatgpt{background:#ffffff}
 .ai-badge.gemini{background:#ffffff}
 .ai-badge.perplexity{background:#000000}
-.ai-badge.grok{background:#000000}
 .ai-badge.badge-text{font-weight:900;font-size:15px;color:#fff;letter-spacing:-.03em}
+.ai-badge.legacy{background:#94a3b8;font-size:10.5px;letter-spacing:-.03em}
 .ai-badge.groq{background:#f55036}
 .ai-badge.openrouter{background:#4b5563}
 .answer-head .ai-badge.badge-text{font-size:12px}
+.answer-head .ai-badge.legacy{font-size:10px}
 .free-block{border-top:1px dashed var(--line);margin-top:14px;padding-top:2px}
 .free-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;font-weight:800;color:var(--navy2)}
 .free-head small{font-weight:600;color:var(--muted);font-size:11.5px}
@@ -198,7 +199,6 @@ details .copy-btn{float:right;margin-top:8px}
       }
     </style>
   </defs><path class="cls-1" d="m23.566,1.398l-9.495,9.504h9.495V1.398v2.602V1.398Zm-9.496,9.504L4.574,1.398v9.504h9.496Zm-.021-10.902v36m9.517-15.596l-9.495-9.504v13.625l9.495,9.504v-13.625Zm-18.991,0l9.496-9.504v13.625l-9.496,9.504v-13.625ZM.5,10.9v13.57h4.074v-4.066l9.496-9.504H.5Zm13.57,0l9.495,9.504v4.066h4.075v-13.57h-13.57Z"/></symbol>
-<symbol id="logo-grok" viewBox="0 0 34 33" color="#ffffff" fill="#ffffff"><path d="M13.2371 21.0407L24.3186 12.8506C24.8619 12.4491 25.6384 12.6057 25.8973 13.2294C27.2597 16.5185 26.651 20.4712 23.9403 23.1851C21.2297 25.8989 17.4581 26.4941 14.0108 25.1386L10.2449 26.8843C15.6463 30.5806 22.2053 29.6665 26.304 25.5601C29.5551 22.3051 30.562 17.8683 29.6205 13.8673L29.629 13.8758C28.2637 7.99809 29.9647 5.64871 33.449 0.844576C33.5314 0.730667 33.6139 0.616757 33.6964 0.5L29.1113 5.09055V5.07631L13.2343 21.0436" fill="currentColor" id="mark"></path><path d="M10.9503 23.0313C7.07343 19.3235 7.74185 13.5853 11.0498 10.2763C13.4959 7.82722 17.5036 6.82767 21.0021 8.2971L24.7595 6.55998C24.0826 6.07017 23.215 5.54334 22.2195 5.17313C17.7198 3.31926 12.3326 4.24192 8.67479 7.90126C5.15635 11.4239 4.0499 16.8403 5.94992 21.4622C7.36924 24.9165 5.04257 27.3598 2.69884 29.826C1.86829 30.7002 1.0349 31.5745 0.36364 32.5L10.9474 23.0341" fill="currentColor" id="mark"></path></symbol>
 </defs></svg>
 <header>
   <div class="header-in">
@@ -260,7 +260,7 @@ details .copy-btn{float:right;margin-top:8px}
       <h2>사용법</h2>
       <ol>
         <li>질문 탭에서 유형을 고르고 질문을 쓴 뒤 「네 AI에게 보내기」를 누릅니다. 유형에 따라 각 AI가 맡을 역할이 자동으로 붙습니다.</li>
-        <li>무료 API(Gemini API·Groq·OpenRouter)가 3~5초 안에 먼저 답하고, 단디가 Claude·ChatGPT·Gemini·Perplexity 웹 답을 뒤에서 채워 넣습니다. 무료 API 답변은 먼저 도착한 순서대로 「무료 API 즉시 답변」에 나타납니다.</li>
+        <li>무료 API(Gemini API·Groq·OpenRouter)가 3~5초 안에 먼저 답하고, 단디가 Claude·ChatGPT·Perplexity·Gemini 웹 답을 뒤에서 채워 넣습니다. 무료 API 답변은 「무료 API 즉시 답변」에, 단디가 모은 웹 답변은 「웹 수집 답변」에 도착하는 대로 나타납니다.</li>
         <li>보내도 질문 화면에 머뭅니다. 단계 진행·경과 시간을 보며 답이 도착하는 대로 확인하고, 종합이 끝나면 총 소요가 표시됩니다. 새 질문은 「새 질문 시작」으로 초기화합니다.</li>
         <li>기록 카드에서 질문 원문을 확인·복사할 수 있고, 「이어서 질문」을 누르면 이전 질문과 종합을 맥락으로 이어서 물을 수 있습니다.</li>
       </ol>
@@ -268,7 +268,7 @@ details .copy-btn{float:right;margin-top:8px}
     </div>
   </section>
 
-  <p class="version">허브 v27</p>
+  <p class="version">허브 v27.1</p>
 </main>
 
 <button id="errorFab" type="button" class="hidden">오류 0건 · 내용 보기/복사</button>
@@ -592,12 +592,27 @@ const PROVIDERS=[
   ['claude','Claude'],
   ['chatgpt','ChatGPT'],
   ['gemini','Gemini'],
-  ['perplexity','Perplexity'],
-  ['grok','Grok']
+  ['perplexity','Perplexity']
 ];
-const ACTIVE_PROVIDERS=PROVIDERS.slice(0,4);
+const ACTIVE_PROVIDERS=PROVIDERS;
 /* 0원 하이브리드(v27): 무료 API(Gemini API·Groq·OpenRouter) 즉시 답변 */
-const FREE_PROVIDERS=[['gemini','Gemini API'],['groq','Groq'],['openrouter','OpenRouter']];
+const FREE_PROVIDERS=[['gemini','Gemini (API)'],['groq','Groq'],['openrouter','OpenRouter']];
+/* v27.1: 단디 웹 수집 답변 키 — 웹 Gemini는 무료 API gemini와 겹치지 않게 gemini_web으로 온다 */
+const WEB_PROVIDERS=[['claude','Claude'],['chatgpt','ChatGPT'],['gemini_web','Gemini 웹'],['perplexity','Perplexity']];
+/* 과거 data.json 세션에 저장된 답변(예: grok)은 아이콘·배지 없이 「이전 기록」으로만 표시 */
+const LEGACY_NAMES={grok:'Grok'};
+function providerName(k){
+  const p=PROVIDERS.find(([key])=>key===k)||WEB_PROVIDERS.find(([key])=>key===k);
+  return p?p[1]:(LEGACY_NAMES[k]||k);
+}
+function isLegacyKey(k){
+  return !PROVIDERS.some(([key])=>key===k)&&!WEB_PROVIDERS.some(([key])=>key===k);
+}
+function providerBadgeHtml(k){
+  if(k==='gemini'||k==='gemini_web')return `<span class="ai-badge gemini"><svg aria-hidden="true"><use href="#logo-gemini"/></svg></span>`;
+  if(PROVIDERS.some(([key])=>key===k))return `<span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>`;
+  return `<span class="ai-badge badge-text legacy" aria-hidden="true">이전</span>`;
+}
 let liveState=null;
 let liveSig='';
 function freeBadgeHtml(k){
@@ -608,11 +623,18 @@ function freeBadgeHtml(k){
 let sessionsData=[];
 function answersHtml(s,idx){
   const a=s.answers||{};
-  const btns=PROVIDERS.filter(([k])=>ACTIVE_PROVIDERS.some(([ak])=>ak===k)||a[k]).map(([k,name])=>`
-    <button type="button" class="ai-btn" data-card="${idx}" data-ai="${k}" aria-pressed="false" ${a[k]?"":"disabled"} aria-label="${name} 답 보기">
-      <span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>
-      <span class="ai-name">${name}</span>
-    </button>`).join("");
+  const list=PROVIDERS.map(([k])=>[k,providerName(k)]);
+  /* data.json에 웹 Gemini 답이 gemini_web 키로만 있으면 Gemini 자리를 'Gemini 웹'으로 바꿔 표시 */
+  if(a.gemini_web&&!a.gemini){const gi=list.findIndex(([k])=>k==='gemini');if(gi>=0)list[gi]=['gemini_web','Gemini 웹'];
+  }
+  Object.keys(a).forEach(k=>{if(a[k]&&!list.some(([kk])=>kk===k))list.push([k,providerName(k)]);});
+  const btns=list.filter(([k])=>ACTIVE_PROVIDERS.some(([ak])=>ak===k)||a[k]).map(([k,name])=>{
+    return `
+    <button type="button" class="ai-btn" data-card="${idx}" data-ai="${esc(k)}" aria-pressed="false" ${a[k]?"":"disabled"} aria-label="${esc(name)} 답 보기">
+      ${providerBadgeHtml(k)}
+      <span class="ai-name">${esc(name)}</span>
+    </button>`;
+  }).join("");
   return `<div class="ai-row" role="group" aria-label="AI별 답">${btns}</div><div class="answer-slot" id="answer-slot-${idx}"></div>`;
 }
 function freeAnswersHtml(){
@@ -623,6 +645,32 @@ function freeAnswersHtml(){
   const btns=FREE_PROVIDERS.map(([k,name])=>`<button type="button" class="ai-btn free-ai-btn" data-ai="${k}" aria-pressed="false" ${a[k]?"":"disabled"} aria-label="${name} 무료 API 답 보기">${freeBadgeHtml(k)}<span class="ai-name">${name}</span></button>`).join('');
   return `<div class="free-block"><div class="free-head">무료 API 즉시 답변 <small id="freeState">${esc(stateTxt)}</small></div><div class="ai-row" role="group" aria-label="무료 API 즉시 답변">${btns}</div><div class="answer-slot" id="free-slot"></div></div>`;
 }
+function webProviderKeys(w){
+  const keys=WEB_PROVIDERS.map(([k])=>k);
+  Object.keys(w||{}).forEach(k=>{if(w[k]&&!keys.includes(k))keys.push(k);});
+  return keys;
+}
+function webName(k){return k==='gemini'?'Gemini 웹':providerName(k);}
+function webAnswersHtml(){
+  const w=(liveState&&liveState.web_answers)||{};
+  const keys=webProviderKeys(w);
+  const arrived=keys.filter(k=>w[k]).length;
+  const stateTxt=arrived>=keys.length?keys.length+'곳 모두 도착':(arrived?arrived+'/'+keys.length+'곳 도착 · 나머지 기다리는 중':'단디가 웹에서 모으는 중…');
+  const btns=keys.map(k=>{
+    const name=webName(k);
+    return `<button type="button" class="ai-btn web-ai-btn" data-ai="${esc(k)}" aria-pressed="false" ${w[k]?"":"disabled"} aria-label="${esc(name)} 웹 답 보기">${providerBadgeHtml(k)}<span class="ai-name">${esc(name)}</span></button>`;
+  }).join('');
+  return `<div class="free-block web-block"><div class="free-head">웹 수집 답변 <small id="webState">${esc(stateTxt)}</small></div><div class="ai-row" role="group" aria-label="웹 수집 답변">${btns}</div><div class="answer-slot" id="web-slot"></div></div>`;
+}
+/* 단디가 모은 웹 답변이 화면의 웹 수집 답변 블록에 모두 올라와 있으면 data.json 답변 줄은 접는다 */
+function sessionWebReady(s){
+  if(!s)return false;
+  const w=(liveState&&liveState.web_answers)||{};
+  const have=Object.keys(w).filter(k=>w[k]);
+  if(have.includes('gemini_web')&&!have.includes('gemini'))have.push('gemini');
+  const ans=Object.keys(s.answers||{}).filter(k=>s.answers[k]);
+  return ans.length>0&&ans.every(k=>have.includes(k));
+}
 async function fetchLive(){
   if(!pending||pending.queueId==null||!pending.liveKey)return;
   if(pending.doneAt&&liveState&&(liveState.hybrid_status==='done'||liveState.hybrid_status==='failed'))return;
@@ -631,7 +679,7 @@ async function fetchLive(){
     if(!r.ok)return;
     const j=await r.json();
     if(!j||typeof j!=='object')return;
-    const sig=JSON.stringify([j.status,j.hybrid_status,j.api_answers||{}]);
+    const sig=JSON.stringify([j.status,j.hybrid_status,j.api_answers||{},j.web_answers||{}]);
     if(sig!==liveSig){liveState=j;liveSig=sig;lastLiveSig='';renderLive();}
   }catch(e){}
 }
@@ -654,6 +702,21 @@ function handleCardClick(e){
   }
   const freeCopy=e.target.closest('[data-copy-free]');
   if(freeCopy){copyText(((liveState&&liveState.api_answers)||{})[freeCopy.dataset.copyFree]||'',freeCopy);return;}
+  const webBtn=e.target.closest('.web-ai-btn');
+  if(webBtn){
+    if(webBtn.disabled)return;
+    const k=webBtn.dataset.ai,slot=$('web-slot');
+    const wasOpen=webBtn.getAttribute('aria-pressed')==='true';
+    webBtn.closest('.ai-row').querySelectorAll('.ai-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(wasOpen){slot.innerHTML='';return;}
+    webBtn.setAttribute('aria-pressed','true');
+    const text=((liveState&&liveState.web_answers)||{})[k]||'';
+    const name=webName(k);
+    if(slot)slot.innerHTML=`<div class="answer-panel"><div class="answer-head">${providerBadgeHtml(k)}${esc(name)}<button type="button" class="copy-btn" data-copy-web="${esc(k)}">복사</button></div><div class="answer-body md">${renderMd(text)}</div></div>`;
+    return;
+  }
+  const webCopy=e.target.closest('[data-copy-web]');
+  if(webCopy){copyText(((liveState&&liveState.web_answers)||{})[webCopy.dataset.copyWeb]||'',webCopy);return;}
   const fb=e.target.closest('[data-follow]');
   if(fb){
     const s=sessionsData[+fb.dataset.follow]||{};
@@ -686,9 +749,10 @@ function handleCardClick(e){
   btn.closest('.ai-row').querySelectorAll('.ai-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
   if(wasOpen){slot.innerHTML='';return;}
   btn.setAttribute('aria-pressed','true');
-  const name=PROVIDERS.find(([key])=>key===k)[1];
+  const name=providerName(k);
+  const legacy=isLegacyKey(k);
   const text=(sessionsData[idx]&&sessionsData[idx].answers||{})[k]||'';
-  slot.innerHTML=`<div class="answer-panel"><div class="answer-head"><span class="ai-badge ${k}"><svg aria-hidden="true"><use href="#logo-${k}"/></svg></span>${name}<button type="button" class="copy-btn" data-copy-answer="${idx}:${k}">복사</button></div><div class="answer-body md">${renderMd(text)}</div></div>`;
+  slot.innerHTML=`<div class="answer-panel"><div class="answer-head">${providerBadgeHtml(k)}${esc(name)}${legacy?'<span class="free-meta">이전 기록 · 읽기 전용</span>':''}<button type="button" class="copy-btn" data-copy-answer="${esc(idx)}:${esc(k)}">복사</button></div><div class="answer-body md">${renderMd(text)}</div></div>`;
 }
 $('list').addEventListener('click',handleCardClick);
 let pending=null;
@@ -788,10 +852,12 @@ function renderLive(){
   if(done&&!pending.doneAt)pending.doneAt=Date.now();
   try{localStorage.setItem('hub-pending',JSON.stringify(pending));}catch(e){}
   const freeKeys=liveState?Object.keys(liveState.api_answers||{}).sort():[];
-  const sig=JSON.stringify([s?s.id:0,s?s.status:'',s?s.stage||0:0,s?Object.keys(s.answers||{}):[],s?(s.synthesis||'').length:0,pending.doneAt||0,liveState?liveState.hybrid_status:'',freeKeys,liveState&&liveState.api_answers?JSON.stringify(liveState.api_answers).length:0]);
+  const webKeys=liveState?Object.keys(liveState.web_answers||{}).sort():[];
+  const showSAnswers=!!s&&(!pending.liveKey||!sessionWebReady(s));
+  const sig=JSON.stringify([s?s.id:0,s?s.status:'',s?s.stage||0:0,s?Object.keys(s.answers||{}):[],s?(s.synthesis||'').length:0,pending.doneAt||0,liveState?liveState.hybrid_status:'',freeKeys,webKeys,showSAnswers,liveState&&liveState.api_answers?JSON.stringify(liveState.api_answers).length:0,liveState&&liveState.web_answers?JSON.stringify(liveState.web_answers).length:0]);
   if(sig===lastLiveSig)return;
   lastLiveSig=sig;
-  const arrivals=pending.arrivals?Object.entries(pending.arrivals).map(([k,t])=>{const nm=(PROVIDERS.find(([key])=>key===k)||[])[1]||k;return nm+' '+fmtClock(t);}).join(' · '):'';
+  const arrivals=pending.arrivals?Object.entries(pending.arrivals).map(([k,t])=>{const nm=providerName(k);return nm+' '+fmtClock(t);}).join(' · '):'';
   box.innerHTML=`<article class="card record${done?' fresh':''}" id="liveCard">
     <div class="record-head">
       <span class="badge ${done?'done':'ing'}">${done?'종합 완료':'수집 중'}</span>
@@ -803,10 +869,11 @@ function renderLive(){
     ${s?stageHtml(s):stageHtml({type:pending.type,stage:1,status:'collecting'})}
     ${arrivals?`<p class="wait">답 도착: ${esc(arrivals)}</p>`:''}
     ${pending.liveKey?freeAnswersHtml():''}
+    ${pending.liveKey?webAnswersHtml():''}
     ${s&&s.synthesis?`<div class="md">${renderMd(s.synthesis)}</div>`:''}
     ${s&&s.consensus?`<details><summary>합의</summary><div class="md" style="margin-top:8px">${renderMd(s.consensus)}</div></details>`:''}
     ${s&&s.dissent?`<details><summary>갈림</summary><div class="md" style="margin-top:8px">${renderMd(s.dissent)}</div></details>`:''}
-    ${s?answersHtml(s,idx):'<p class="wait">단디(웹 수집)가 ChatGPT·Claude·Perplexity·Gemini 웹 답을 모으는 중이에요. 위 무료 API 답변은 먼저 도착한 순서대로 나타납니다.</p>'}
+    ${showSAnswers?answersHtml(s,idx):(s?'':'<p class="wait">단디(웹 수집)가 Claude·ChatGPT·Perplexity·Gemini 웹 답을 모으는 중이에요. 위 무료 API 답변과 웹 수집 답변은 도착하는 대로 바로 볼 수 있습니다.</p>')}
     <div class="record-actions"><button type="button" class="follow-btn" id="newQuestion">새 질문 시작</button></div>
   </article>`;
   const nq=$('newQuestion');
